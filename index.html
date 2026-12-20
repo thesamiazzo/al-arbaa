@@ -1623,6 +1623,40 @@ document.addEventListener('click', ev=>{
   else if(a==='langclose'){ const x=document.getElementById('dglang'); if(x) x.remove(); }
   else if(a==='langset'){ setLang(el.getAttribute('data-lang')); }
 });
+
+/* Translate data strings (items, quests, NPCs, classes, caves, beasts) in place.
+   Arabic stays canonical in the data; EN_DATA maps it. Called after every render. */
+function locDom(root){
+  if(!root || lang()!=='en') return;
+  const walk=node=>{
+    for(let c=node.firstChild; c; c=c.nextSibling){
+      if(c.nodeType===3){
+        const raw=c.nodeValue; const k=raw.trim();
+        if(!k) continue;
+        if(EN_DATA[k]!==undefined){ c.nodeValue=raw.replace(k, EN_DATA[k]); continue; }
+        if(/[\u0600-\u06FF]/.test(k)){
+          let out=k;
+          const keys=Object.keys(EN_DATA).sort((a,b)=>b.length-a.length);
+          for(const kk of keys){
+            if(out.indexOf(kk)===-1) continue;
+            const re=new RegExp('(?<![\u0600-\u06FF])'+kk.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\u0600-\u06FF])','g');
+            out=out.replace(re, EN_DATA[kk]);
+          }
+          if(out!==k) c.nodeValue=raw.replace(k,out);
+        }
+      } else if(c.nodeType===1 && c.tagName!=='SCRIPT' && c.tagName!=='STYLE'){ walk(c); }
+    }
+  };
+  walk(root);
+}
+
+/* Panels and overlays are built in several modules; catch them all as they mount. */
+if(typeof MutationObserver!=='undefined'){
+  new MutationObserver(muts=>{
+    if(lang()!=='en') return;
+    for(const m of muts) for(const n of m.addedNodes) if(n.nodeType===1) locDom(n);
+  }).observe(document.body,{childList:true,subtree:true});
+}
 /* ملف لغة: العربية — كل نص يراه اللاعب */
 LOC.ar = {
   dir:'rtl', name:'العربية',
@@ -1657,6 +1691,109 @@ LOC.en = {
   ui:{level:'Level', cityTitle:'City of the Four',quests:'Quests',tapNpc:'Tap a character in the city',toForest:'To the forest',ratPath:'The rat road',caves:'Caves',myHero:'My hero',resumeCave:'Resume the cave',startJourney:'Start the run',smith:'Blacksmith',shop:'Shop',resumeTrip:'Resume the journey',version:'Prototype · 3 caves · one hero',chipCaves:'Caves',chipWins:'Wins',chipRuns:'Attempts',chipDeep:'Deepest room',smithSub:'Upgrades are permanent — they survive death.',shopSub:'Three slots: weapon, armor, charm.',equipped:'Equipped',wear:'Equip',yourSkills:'Your skills',yourGear:'Your gear',empty:'Empty',remove:'Remove',changeHero:'Change hero (prototype)',back:'Back',cd:'Cooldown',guardGate:'Cave gate',faceGuard:'Face the guardian',notNow:'Not now',done:'Cleared',locked:'Locked',caveMeta:'5 rooms + boss · gold',accepted:'Accepted: '},
   settings:{title:'Settings', lang:'Language', close:'Close', rtlNote:'Arabic switches the layout to right-to-left automatically.'}
 };
+/* Hand-written English for data strings that live in the game data (items, quests,
+   NPCs, classes, caves, beasts). Arabic stays the source of truth; this maps it. */
+const EN_DATA = {
+"أساطير الكهف":"Legends of the Cave",
+"نور":"Noor",
+"الرئيسية":"Home","الغابة":"Forest","المدينة":"City","المتجر":"Shop","الحدّاد":"Blacksmith",
+"الحكيم":"Sage","التاجر":"Merchant","المعالجة":"Healer","المعالج":"Healer",
+"اختر بطلك":"Choose your hero","اختر":"Choose","اختر واحدة. الباقي يضيع.":"Pick one. The rest are lost.",
+"بطل واحد لكل لاعب":"One hero per player",
+"بطل واحد. تبقى معه من أول كهف لآخره.":"One hero, with you from the first cave to the last.",
+"بطلات":"Heroines","أبطال":"Heroes","البطل":"Hero",
+"السيّاف":"Swordsman","السيّافة":"Swordswoman","الرمّاح":"Spearman","الرمّاحة":"Spearwoman",
+"القنّاص":"Archer","القنّاصة":"Archer","رامي":"Archer",
+"تراب وجرذان ومشاعل":"Dirt, rats and torches",
+"بداية الطريق":"the start of the road","طريق الغابة":"the forest road",
+"المستوى":"Level","ترقية":"Upgrade","ذهب":"Gold","خبرة":"XP","صحة":"Health","هجوم":"Attack",
+"رصيدك:":"Your balance:","الذهب في جيبك.":"The gold in your pocket.",
+"عتاد يُشترى بالذهب ويرفع قوتك.":"Gear bought with gold that raises your power.",
+"يطوّر مسار السلاح والدرع والجرعة.":"Upgrades the weapon, armor and potion tracks.",
+"مهام المدينة. تُقبل عندي وتُسلَّم عندي.":"City quests. Accepted and handed in here.",
+"لا يدخل كهف الرماد إلا من أزاحني.":"None enter the Ash Cave but the one who moves me.",
+"يقف على المدخل منذ سنين. رمحه لا يلمع، والحجارة حوله تحمل أثر من حاول قبلك.":"He has stood at the gate for years. His spear does not shine, and the stones around him carry the marks of those who tried before you.",
+"تشفي بطلك شفاءً كاملًا قبل المعركة.":"Heals your hero fully before the fight.",
+"اختيار البطل":"Choose your hero","شاشة اختيار البطل":"Hero select",
+"سلاح":"Weapon","درع":"Armor","تميمة":"Charm",
+"رمح صدئ":"Rusty spear","سيف فولاذي":"Steel sword","قوس مرصّع":"Jewelled bow",
+"درع جلدي":"Leather armor","درع حديدي":"Iron armor","درع ذهبي":"Golden armor",
+"تميمة عشبية":"Herb charm","خاتم النور":"Ring of Light","قلادة القمر":"Moon necklace",
+"بركة":"Blessing","شفاء":"Heal","نظيفة":"Clean","في يدك":"In hand","مُلبَس":"Equipped",
+"مكافأة الزعيم":"Boss reward","جاهزة للتسليم":"Ready to hand in","لم تُقبل":"Not accepted",
+"تمت":"Done","اقبل":"Accept","اقبض":"Collect","اقتل":"Kill","واجهه":"Face it","رجوع إلى المدينة":"Back to the city",
+"افتح الحدّاد":"Open the blacksmith","افتح المتجر":"Open the shop","إلى الحدّاد":"To the blacksmith",
+"كهف الجرذان":"Rat Cave","كهف الصدى":"Echo Cave","كهف الملح":"Salt Cave",
+"ماء وصدى وخفافيش":"Water, echoes and bats","تحتاج عتادًا":"you need gear",
+"ملح وبلور":"Salt and crystal","للأبطال المجهّزين":"for well-geared heroes",
+"حارس المقدمة":"Front Guard","حارس الكهف":"Cave Warden","حارس الرماد":"Ash Warden",
+"حارس الصدى":"Echo Warden","سيّد الرماد":"Ash Lord","سيّد البلور":"Crystal Lord",
+"فارس الرماد":"Ash Knight","حامل الرمح":"Spear Bearer","حامل النور":"Light Bearer",
+"جرذان الطريق":"Road rats","جلود الجرذان":"Rat pelts","جرذان الأرض تخرج من الجحور":"The ground rats come out of their holes",
+"جرذ":"Rat","جرذ الأرض":"Ground rat","جرذ رامي":"Thrower rat","جرذ شامان":"Shaman rat","جرذ ضخم":"Giant rat",
+"خفاش الكهف":"Cave bat","خفاش صارخ":"Screeching bat","زاحف بلوري":"Crystal creeper","زاحف ملح":"Salt creeper",
+"غول":"Ogre","غول بلوري":"Crystal ogre","غول ملح":"Salt ogre","شامان":"Shaman",
+"صدى نائح":"Wailing echo","رامي الظلال":"Shadow Archer","وحش":"Beast","العدو":"Enemy","الزعيم":"Boss",
+"ضربة قوية":"Heavy blow","ضربة واسعة قوية":"Wide heavy blow","طعنة":"Thrust","دوران":"Spin",
+"صدع":"Shatter","صيحة":"Shout","غضب":"Fury","سهم":"Arrow","رمية":"Throw","وابل":"Volley","فخ":"Trap",
+"جدار":"Wall","صدى":"Echo","صمود":"Endurance","بقاء":"Survival","راحة":"Rest","شفاء كامل":"Full heal",
+"شفاء أكبر وأسرع":"Bigger, faster healing","شفاء ودرع معًا":"Heal and shield together",
+"ضرر عالٍ":"High damage","ضرر متعدد":"Multi-target damage","تضرب كل الأعداء":"Hits every enemy",
+"ضرر ويوقف التجهيز":"Damage and interrupts the wind-up","توقف التجهيز":"Interrupts the wind-up",
+"توقف تجهيز العدو":"Interrupts the enemy's wind-up","دروع مؤقتة":"Temporary shields",
+"نصف الضرر ٣ جولات":"Half damage for 3 rounds","ضرر العدو":"Enemy damage",
+"تشفي ٣٠٪ من صحتك":"Heals 30% of your health","شفاء 60% الآن":"Heals 60% now",
+"تحتاج ٣٠ ذهبًا":"You need 30 gold","شفاء كامل · ٣٠ ذهب":"Full heal · 30 gold",
+"صحة لبقية الرحلة":"health for the rest of the run","هجوم لبقية الرحلة":"attack for the rest of the run",
+"مستوى في مسار عشوائي":"level in a random track","بركة الحدّاد":"Blacksmith's blessing",
+"مسار السلاح":"Weapon track","مسار الدرع":"Armor track","مسار الجرعة":"Potion track",
+"ارتفع":"Up","ارتفع مستوى مسار في الحدّاد":"A track level rose at the blacksmith",
+"اقتل ستة جرذان على طريق الغابة.":"Kill six rats on the forest road.",
+"أربعة جرذان لصالح الحكيم. تُعاد كل مرة.":"Four rats for the Sage. Repeats every time.",
+"أعلى ضرر في اللعبة، وأقل صحة. يقتل قبل أن يُقتل.":"Highest damage in the game and the lowest health. It kills before it is killed.",
+"يتحمّل ثلث الضرر، لكن ضربته أبطأ من غيره.":"Takes a third of the damage, but its blow is slower than the rest.",
+"يشفي نفسه كل جولة، فتطول معركته ولا تنتهي بسرعة.":"Heals itself every round, so the fight drags on.",
+"يضرب عدوين في الضربة الواحدة، ويصل إلى الصف الخلفي.":"Hits two enemies at once and reaches the back row.",
+"يستعد لضربة قوية":"Winding up a heavy blow","الضربة القوية وصلت":"The heavy blow landed",
+"سقط الحارس":"The Warden has fallen","كهف الرماد مفتوح":"the Ash Cave is open",
+"سقط بطلك":"Your hero has fallen","سقطت أمام الحارس. عُد أقوى.":"You fell to the Warden. Come back stronger.",
+"سقطت في الغابة. عُد للمدينة.":"You fell in the forest. Return to the city.",
+"الكهف سقط":"The cave has fallen","معركة":"Fight","غرفة":"Room","الغرفة":"Room",
+"وصلت إلى الغرفة":"You reached room","كهف آخر":"Another cave","حارس على المدخل":"A warden at the gate",
+"حارس كهف الرماد":"Warden of the Ash Cave","سقطت في الغابة":"You fell in the forest",
+"الغابة تهدأ":"the forest calms","أول لقاء":"First meeting","أول لقاء ·":"First meeting ·",
+"توقف لحظة. هذا أول مرة ترى فيها هذا الخصم.":"Hold on. This is the first time you meet this enemy.",
+"أنهيت":"Finished","قتلت":"Killed","قبضت: +":"You took: +","صحتك الآن":"Your health now",
+"من 5":"of 5","من 6.":"of 6.","تمت.":"Done.","عتاد":"Gear","ضربة":"blow",
+"٢٢ ذهب · +٣٥ خبرة · قتلتان":"22 gold · +35 XP · two kills",
+"صحة ٩٦ و٨٤ · ضربة ٨":"health 96 and 84 · blow 8",
+"٤٠٪":"40%","تصدي":"Block"
+};
+/* Word-level fallback for strings that mix Arabic with numbers, e.g. "صحة 780 · هجوم 42" */
+const EN_WORDS = {"صحة":"health","هجوم":"attack","ذهب":"gold","خبرة":"XP","مستوى":"level","ترقية":"upgrade",
+"الغرفة":"room","جولة":"round","جولات":"rounds","ضرر":"damage","شفاء":"heal","من":"of",
+"سلاح":"weapon","تميمة":"charm","الزعيم":"boss","بطل":"hero","البطل":"hero","كهف":"cave","الكهف":"cave"
+};
+
+Object.assign(EN_DATA,{
+"ذئاب الطريق":"Road wolves",
+"ضحايا الضباع":"Hyena toll",
+"ذئب":"Wolf","ضبع":"Hyena","أسد":"Lion","دب":"Bear",
+"الذئب يحذّر بخط أحمر ثم ينطلق. تفادَ عند الخط.":"The wolf warns with a red line, then charges. Dodge when the line appears.",
+"الضبع يختفي ويضرب من الخلف. اضربه فور ظهوره.":"The hyena vanishes and strikes from behind. Hit it the moment it reappears.",
+"جرذان الطريق":"Road rats","ستة جرذان على طريق الغابة. الجرذ يهجم مباشرة — اضربه أو تفادَ.":"Six rats on the forest road. The rat charges straight in — hit it or dodge.",
+"تراب وجرذان ومشاعل — بداية الطريق":"Dirt, rats and torches — the start of the road",
+"ماء وصدى وخفافيش — تحتاج عتادًا":"Water, echoes and bats — you need gear",
+"ملح وبلور — للأبطال المجهّزين":"Salt and crystal — for well-geared heroes",
+"+1 مستوى في مسار عشوائي":"+1 level in a random track",
+"+12% هجوم لبقية الرحلة":"+12% attack for the rest of the run",
+"+15% صحة لبقية الرحلة":"+15% health for the rest of the run",
+"شفاء 60% الآن":"Heals 60% now",
+"عتاد —":"Gear —","ذهب":"gold",
+"أربعة جرذان للقنّاصة. تُعاد كل مرة.":"Four rats for the huntress. Repeats every time.",
+"أربعة جرذان لصالح الحكيم. تُعاد كل مرة.":"Four rats for the Sage. Repeats every time.",
+"اقتل ستة جرذان على طريق الغابة.":"Kill six rats on the forest road."
+});
 /* Locale: ru — stub. Falls back to Arabic until a native speaker reviews it. */
 LOC.ru = { dir:'ru', name:'ru', stub:true };
 /* Locale: fr — stub. Falls back to Arabic until a native speaker reviews it. */
@@ -3058,6 +3195,7 @@ function render(){
   else if(view.name==="reward") app.innerHTML=renderReward();
   else if(view.name==="guardian") app.innerHTML=renderGuardian();
   else if(view.name==="result") app.innerHTML=renderResult();
+  if(typeof locDom==="function") locDom(app);
   if(view.name==="forest"){ requestAnimationFrame(startWorld); }
   if(view.name==="battle"){ paint([]); if(!B.over && !B.meet) B.timer=setTimeout(battleLoop,900); }
 }
