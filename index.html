@@ -1626,16 +1626,16 @@ document.addEventListener('click', ev=>{
 /* ملف لغة: العربية — كل نص يراه اللاعب */
 LOC.ar = {
   dir:'rtl', name:'العربية',
-  hud:{help:'اضغط على الطريق ليمشي · اقترب من وحش ليبدأ القتال · المهارة في المستوى ٢ · الفينش في المستوى ٣ وعند ضعف العدو',cave:'الكهف', mount:'اركب', dismount:'انزل', fly:'طر', land:'اهبط', city:'المدينة', gear:'العتاد', weapon:'السلاح', founder:'المؤسس', flee:'انسحب', attack:'اضرب', skill:'مهارة', skill2:'مهارة٢', finisher:'فينش', you:'أنت', party:'الفريق'},
+  hud:{help:'اضغط على الطريق ليمشي · اقترب من وحش ليبدأ القتال · المهارة في المستوى 2 · الفينش في المستوى 3 وعند ضعف العدو',cave:'الكهف', mount:'اركب', dismount:'انزل', fly:'طر', land:'اهبط', city:'المدينة', gear:'العتاد', weapon:'السلاح', founder:'المؤسس', flee:'انسحب', attack:'اضرب', skill:'مهارة', skill2:'مهارة2', finisher:'فينش', you:'أنت', party:'الفريق'},
   party:{title:'{cave} — من يدخل معك؟', sub:'الزعيم يضرب بقوة لا يتحملها أحد وحدهم. اختر ساحرًا ليشفي الفريق، وإلا سقط الجميع.', enter:'ادخل الكهف', back:'رجوع', locked:'مقفل', enterToast:'الفريق يدخل الكهف', soloToast:'المؤسس يدخل الكهف وحده'},
   dungeon:{win:'انتصرت في الكهف', lose:'سقط الفريق', winSub:'خبرة وذهب ونقطتا صفات وقطعة عتاد سقطت لك.', loseSub:'الزعيم أفرغ دم الفريق أسرع مما يستطيع أحد تعويضه. أضف ساحرًا (شفاء) للفريق.', exit:'اخرج من الكهف', rage:'الزعيم غضب — اضرب بسرعة', frozen:'الزعيم متجمّد — اضرب الآن', drop:'غنيمة: {name} ({tier})', won:'انتصرت في الكهف — غنيمة قوية', wiped:'سقط الفريق — الكهف يحتاج ساحرًا يشفي'},
   stats:{title:'الصفات والعتاد', pts:'نقاط متاحة: {pts} · الذهب: {gold}', full:'تام', cost:'{n} ذهب', gearTitle:'العتاد', empty:'لا شيء بعد — اسقطه من الكهف', close:'إغلاق',
     skill:'نقاط المهارة', power:'القوة', stamina:'التحمل', tough:'الصلابة', blood:'الدم',
-    skillD:'+٦٪ ضرر مهارة · تهدئة أقصر', powerD:'+٦٪ ضرر عادي', staminaD:'+٥٪ صحة قصوى', toughD:'-٤٪ ضرر واصل', bloodD:'شفاء تلقائي أثناء القتال'},
+    skillD:'+6٪ ضرر مهارة · تهدئة أقصر', powerD:'+6٪ ضرر عادي', staminaD:'+5٪ صحة قصوى', toughD:'-4٪ ضرر واصل', bloodD:'شفاء تلقائي أثناء القتال'},
   slots:{weapon:'سلاح', armor:'درع', charm:'تميمة'},
   tiers:{common:'عادي', rare:'نادر', epic:'ملحمي', legendary:'أسطوري'},
-  weapons:{title:'الأسلحة', sub:'السلاح الأول مفتوح دائمًا. الثاني يُفتح في المستوى ٤٠ وتجمع قوته مع الأول. أنت الآن مستوى {lv}{un}.', unlocked:' — الثاني مفتوح', second:'السلاح الثاني {st}', locked40:'— مقفل (٤٠)', equip:'جهّز', equipped:'مُجهّز', close:'إغلاق', lockedToast:'السلاح الثاني يُفتح في المستوى ٤٠', breakDef:'كسرت دفاع العدو', frozenToast:'العدو متجمّد — اضرب الآن', downToast:'سقط العدو أرضًا'},
-  founder:{title:'شخصية المؤسس', sub:'ذهبي، هالة زرقاء وحمراء، وأقوى من أي لاعب. كل شيء مفتوح بلا مقابل.', maxStats:'صفات قصوى', allGear:'كل العتاد', allQuests:'أكمل المهام', lvl40:'المستوى ٤٠', close:'إغلاق', rename:'غيّر الاسم', male:'ذكر', female:'أنثى', owned:'مفتوح', cost:'{n} ذهب', me:'المؤسس', normal:'لاعب عادي'},
+  weapons:{mul:'قوة {a} · صحة {h} · سرعة {s}', title:'الأسلحة', sub:'السلاح الأول مفتوح دائمًا. الثاني يُفتح في المستوى 40 وتجمع قوته مع الأول. أنت الآن مستوى {lv}{un}.', unlocked:' — الثاني مفتوح', second:'السلاح الثاني {st}', locked40:'— مقفل (40)', equip:'جهّز', equipped:'مُجهّز', close:'إغلاق', lockedToast:'السلاح الثاني يُفتح في المستوى 40', breakDef:'كسرت دفاع العدو', frozenToast:'العدو متجمّد — اضرب الآن', downToast:'سقط العدو أرضًا'},
+  founder:{title:'شخصية المؤسس', sub:'ذهبي، هالة زرقاء وحمراء، وأقوى من أي لاعب. كل شيء مفتوح بلا مقابل.', maxStats:'صفات قصوى', allGear:'كل العتاد', allQuests:'أكمل المهام', lvl40:'المستوى 40', close:'إغلاق', rename:'غيّر الاسم', male:'ذكر', female:'أنثى', owned:'مفتوح', cost:'{n} ذهب', me:'المؤسس', normal:'لاعب عادي'},
   eido:{sun:'نور الشروق', dusk:'ظل الغروب', sand:'حارس الرمل', storm:'روح العاصفة', crown:'تاج الأسد'},
   settings:{title:'الإعدادات', lang:'اللغة', close:'إغلاق', rtlNote:'العربية تعمل من اليمين لليسار تلقائيًا.'}
 };
@@ -1650,7 +1650,7 @@ LOC.en = {
     skillD:'+6% skill damage · shorter cooldown', powerD:'+6% normal damage', staminaD:'+5% max health', toughD:'-4% damage taken', bloodD:'Health regen in combat'},
   slots:{weapon:'Weapon', armor:'Armor', charm:'Charm'},
   tiers:{common:'Common', rare:'Rare', epic:'Epic', legendary:'Legendary'},
-  weapons:{title:'Weapons', sub:'Your first weapon is always open. The second unlocks at level 40 and its power stacks with the first. You are level {lv}{un}.', unlocked:' — second slot open', second:'Second weapon {st}', locked40:'— locked (40)', equip:'Equip', equipped:'Equipped', close:'Close', lockedToast:'The second weapon unlocks at level 40', breakDef:'Defence broken', frozenToast:'Enemy frozen — strike now', downToast:'Enemy knocked down'},
+  weapons:{mul:'ATK {a} · HP {h} · SPD {s}', title:'Weapons', sub:'Your first weapon is always open. The second unlocks at level 40 and its power stacks with the first. You are level {lv}{un}.', unlocked:' — second slot open', second:'Second weapon {st}', locked40:'— locked (40)', equip:'Equip', equipped:'Equipped', close:'Close', lockedToast:'The second weapon unlocks at level 40', breakDef:'Defence broken', frozenToast:'Enemy frozen — strike now', downToast:'Enemy knocked down'},
   founder:{title:'The Founder', sub:'Golden, blue and red aura, stronger than any player. Everything unlocked, free.', maxStats:'Max stats', allGear:'All gear', allQuests:'Finish quests', lvl40:'Level 40', close:'Close', rename:'Rename', male:'Male', female:'Female', owned:'Unlocked', cost:'{n} gold', me:'Founder', normal:'Normal player'},
   eido:{sun:'Dawnlight', dusk:'Duskshade', sand:'Sand Warden', storm:'Storm Spirit', crown:'Lion Crown'},
   settings:{title:'Settings', lang:'Language', close:'Close', rtlNote:'Arabic switches the layout to right-to-left automatically.'}
@@ -3015,7 +3015,7 @@ function openWeapons(){
   const row=(w,slot)=>{
     const on=(slot===1? (S.weapon||'swordshield')===w.id : S.weapon2===w.id);
     return `<div class="strow"><b>${wname(w)}</b><span>${wrole(w)}</span>
-      <em>×${w.pas.atk.toFixed(2)} / ×${w.pas.hp.toFixed(2)} / ×${w.pas.spd.toFixed(2)} — ${wsk(w,0)} · ${wsk(w,1)}</em>
+      <em>${t('weapons.mul',{a:w.pas.atk.toFixed(2),h:w.pas.hp.toFixed(2),s:w.pas.spd.toFixed(2)})} — ${wsk(w,0)} · ${wsk(w,1)}</em>
       <button class="wbtn sm ${on?'atk':''}" data-act="wpset" data-slot="${slot}" data-id="${w.id}" ${slot===2&&!un?'disabled':''}>${on?t('weapons.equipped'):t('weapons.equip')}</button></div>`;
   };
   const list=WEAPONS.map(w=>row(w,1)).join('');
