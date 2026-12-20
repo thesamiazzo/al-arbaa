@@ -498,6 +498,21 @@ body{
 /* HUD v2 guard: when a party is on screen the party block grows downward, so the
    quest tracker steps aside instead of sitting under it */
 .hudtop:has(.pf:nth-child(2)) ~ .hquest{display:none}
+
+/* ===== القتال التلقائي ===== */
+.hauto{position:absolute;left:8px;bottom:120px;display:flex;flex-direction:column;gap:6px;z-index:6}
+.ltr .hauto{left:auto;right:8px}
+.ha{pointer-events:auto;display:flex;align-items:center;gap:6px;font-family:inherit;font-size:10.5px;font-weight:800;
+  padding:6px 9px;border-radius:999px;border:1px solid rgba(198,171,114,.45);
+  background:rgba(6,26,20,.86);color:#cfe0d6;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.ha svg{width:14px;height:14px;flex:0 0 auto}
+.ha.on{background:linear-gradient(180deg,#e8c986,#a1874f);color:#20180a;border-color:#f0dcae;box-shadow:0 0 14px rgba(232,201,134,.55)}
+.ha.on svg{stroke-width:2.6}
+
+.hspd{display:flex;gap:4px}
+.sp{pointer-events:auto;font-family:inherit;width:30px;height:26px;border-radius:8px;border:1px solid rgba(198,171,114,.45);
+  background:rgba(6,26,20,.86);color:#cfe0d6;font-size:11.5px;font-weight:900;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.sp.on{background:linear-gradient(180deg,#e8c986,#a1874f);color:#20180a;border-color:#f0dcae}
 </style>
 <script src="art.js" async></script>
 </head>
@@ -1710,7 +1725,7 @@ if(typeof MutationObserver!=='undefined'){
 /* ملف لغة: العربية — كل نص يراه اللاعب */
 LOC.ar = {
   dir:'rtl', name:'العربية',
-  hud:{help:'اضغط على الطريق ليمشي · اقترب من وحش ليبدأ القتال · المهارة في المستوى 2 · الفينش في المستوى 3 وعند ضعف العدو',cave:'الكهف', mount:'اركب', dismount:'انزل', fly:'طر', land:'اهبط', city:'المدينة', gear:'العتاد', weapon:'السلاح', founder:'المؤسس', flee:'انسحب', attack:'اضرب', skill:'مهارة', skill2:'مهارة2', finisher:'فينش', you:'أنت', party:'الفريق'},
+  hud:{help:'اضغط على الطريق ليمشي · اقترب من وحش ليبدأ القتال · المهارة في المستوى 2 · الفينش في المستوى 3 وعند ضعف العدو',cave:'الكهف', mount:'اركب', dismount:'انزل', fly:'طر', land:'اهبط', city:'المدينة', gear:'العتاد', weapon:'السلاح', founder:'المؤسس', flee:'انسحب', attack:'اضرب', skill:'مهارة', skill2:'مهارة2', finisher:'فينش', you:'أنت', party:'الفريق',autoAtk:'هجوم تلقائي', autoSk:'مهارات تلقائية', autoOn:'التلقائي يعمل داخل القتال فقط'},
   party:{title:'{cave} — من يدخل معك؟', sub:'الزعيم يضرب بقوة لا يتحملها أحد وحدهم. اختر ساحرًا ليشفي الفريق، وإلا سقط الجميع.', enter:'ادخل الكهف', back:'رجوع', locked:'مقفل', enterToast:'الفريق يدخل الكهف', soloToast:'المؤسس يدخل الكهف وحده'},
   dungeon:{win:'انتصرت في الكهف', lose:'سقط الفريق', winSub:'خبرة وذهب ونقطتا صفات وقطعة عتاد سقطت لك.', loseSub:'الزعيم أفرغ دم الفريق أسرع مما يستطيع أحد تعويضه. أضف ساحرًا (شفاء) للفريق.', exit:'اخرج من الكهف', rage:'الزعيم غضب — اضرب بسرعة', frozen:'الزعيم متجمّد — اضرب الآن', drop:'غنيمة: {name} ({tier})', won:'انتصرت في الكهف — غنيمة قوية', wiped:'سقط الفريق — الكهف يحتاج ساحرًا يشفي'},
   stats:{title:'الصفات والعتاد', pts:'نقاط متاحة: {pts} · الذهب: {gold}', full:'تام', cost:'{n} ذهب', gearTitle:'العتاد', empty:'لا شيء بعد — اسقطه من الكهف', close:'إغلاق',
@@ -1727,7 +1742,7 @@ LOC.ar = {
 /* Locale: English */
 LOC.en = {
   dir:'ltr', name:'English',
-  hud:{help:'Tap the path to walk · approach a beast to fight · Skill unlocks at level 2 · Finisher at level 3 when the enemy is weak',cave:'Cave', mount:'Ride', dismount:'Dismount', fly:'Fly', land:'Land', city:'City', gear:'Gear', weapon:'Weapon', founder:'Founder', flee:'Retreat', attack:'Strike', skill:'Skill', skill2:'Skill II', finisher:'Finisher', you:'You', party:'Party'},
+  hud:{help:'Tap the path to walk · approach a beast to fight · Skill unlocks at level 2 · Finisher at level 3 when the enemy is weak',cave:'Cave', mount:'Ride', dismount:'Dismount', fly:'Fly', land:'Land', city:'City', gear:'Gear', weapon:'Weapon', founder:'Founder', flee:'Retreat', attack:'Strike', skill:'Skill', skill2:'Skill II', finisher:'Finisher', you:'You', party:'Party',autoAtk:'Auto attack', autoSk:'Auto skills', autoOn:'Auto runs inside a fight only'},
   party:{title:'{cave} — who comes with you?', sub:'The boss hits harder than any one hero can absorb. Bring a mage to heal the party, or everyone falls.', enter:'Enter the cave', back:'Back', locked:'Locked', enterToast:'The party enters the cave', soloToast:'The founder enters alone'},
   dungeon:{win:'Cave cleared', lose:'The party fell', winSub:'XP, gold, two stat points and a piece of gear dropped.', loseSub:'The boss drained the party faster than anyone could restore it. Add a healer mage.', exit:'Leave the cave', rage:'The boss is enraged — strike fast', frozen:'The boss is frozen — strike now', drop:'Loot: {name} ({tier})', won:'Cave cleared — strong loot', wiped:'The party fell — the cave needs a healer'},
   stats:{title:'Stats & Gear', pts:'Points: {pts} · Gold: {gold}', full:'Max', cost:'{n} gold', gearTitle:'Gear', empty:'Nothing yet — it drops in the cave', close:'Close',
@@ -1898,6 +1913,7 @@ loadImg('founder', WALK_ART.founder||'');
 ['boss1','boss2','boss3','ei-sun','ei-dusk','ei-sand','ei-storm','ei-crown'].forEach(k=>loadImg(k, WALK_ART[k]||'')); loadImg('alwar', WALK_ART.alwar||''); loadImg('alar', WALK_ART.alar||''); loadImg('albard', WALK_ART.albard||'');
 }
 loadAllArt();
+window.IMG=IMG;
 
 const AU = {c:null, on:true};
 function actx(){ if(!AU.c){ try{ AU.c=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ AU.c=null; } } return AU.c; }
@@ -1955,7 +1971,8 @@ const W = { cv:null, ctx:null, Wd:0, Hd:0, dpr:1, raf:0, last:0, t:0, run:false,
   camX:0, camXT:0, zoom:1, zoomT:1, shake:0, flash:0,
   hero:{x:170, vx:0, face:1, walk:0, moving:false, tx:null, mounted:false, fly:0, flyT:0, hp:120, maxHp:120, atk:22, lunge:0, hurtT:0},
   mons:[], mode:'walk', foe:null, foeT:0, foeCd:1.1, foeState:'idle', strike:0, slash:0, sparks:[], dust:[],
-  kills:0, toastT:0, toastMsg:'', stepAcc:0, hitStop:0, cds:{skill:0,fin:0}, nums:[], slow:0, lvUp:0 };
+  kills:0, toastT:0, toastMsg:'', stepAcc:0, hitStop:0, cds:{skill:0,fin:0}, nums:[], slow:0, lvUp:0,
+  auto:{on:false} };
 
 const MTYPE={
   rat:  {name:'جرذ الأرض',   kind:'plain',  hp:64,  atk:7,  h:0.150, art:'rat'},
@@ -2326,7 +2343,7 @@ function wTapAt(cx,cy){
     if(W.foe && Math.abs(wx-W.foe.x)<W.Hd*0.35 && Math.abs(dd-(W.foe.d!=null?W.foe.d:0.62))<0.34) wStrike();
     return;
   }
-  const near=W.mons.find(m=>m.alive && Math.abs(m.x-wx)<W.Hd*0.22 && Math.abs((m.d!=null?m.d:0.62)-dd)<0.26);
+  const near=W.mons.find(m=>m.alive && Math.abs(m.x-wx)<W.Hd*0.22 && (!isoOn() || Math.abs((m.d!=null?m.d:0.62)-dd)<0.26));
   if(near && Math.abs(near.x-W.hero.x)<W.Wd*0.9){ enterBattle(near); return; }
   W.hero.tx=Math.max(40, Math.min(WORLDW-40, wx)); W.hero.td=dd;
   if(!AU.c) actx();
@@ -2342,7 +2359,7 @@ function enterBattle(m){
   sfx('swish');
 }
 function exitBattle(){
-  W.mode='walk'; W.foe=null; W.zoomT=1; W.foeState='idle'; W.dodged=0;
+  W.mode='walk'; W.foe=null; W.zoomT=1; W.foeState='idle'; W.dodged=0; if(W.auto) W.auto.on=false;
   if(W.hero.hp<W.hero.maxHp*0.3) wtoast('جرحك عميق — عُد للمدينة للشفاء');
 }
 function heroLv(){ return levelOf(); }
@@ -2430,7 +2447,20 @@ function wQuestKill(type){
       st.count=Math.min(q.need, st.count+1); if(st.count>=q.need) st.state='ready'; } });
   save(); hudUpdate();
 }
+/* القتال التلقائي: يتوقّف وحده خارج القتال أو عند الموت أو مع لوحة مفتوحة */
+function autoTick(){
+  if(!W.auto || !W.auto.on) return;
+  if(!W.hero || W.hero.hp<=0){ W.auto.on=false; return; }
+  const dgBoss = (W.mode==='dungeon' && W.dg && W.dg.boss && W.dg.boss.hp>0 && !W.dg.over);
+  const fighting = (W.mode==='battle' && W.foe && W.foe.alive) || dgBoss;
+  if(!fighting) return;
+  if(document.querySelector('.dgparty')) return;
+  if((W.strike||0)<=0) wStrike();
+  if((W.cds.skill||0)<=0) weaponSkill(1);
+  if((W.cds.skill2||0)<=0 && typeof secondUnlocked==='function' && secondUnlocked()) weaponSkill(2);
+}
 function update(dt){
+  autoTick();
   if(W.mode==='dungeon'){ dgUpdate(dt); return; }
   const h=W.hero;
   W.shake=Math.max(0, W.shake-dt*26);
@@ -2464,7 +2494,7 @@ function update(dt){
   if(h.mounted && h.moving) h.walk+=dt*4;
   if(W.hero.regen>0 && W.mode!=='dungeon'){ W.hero.hp=Math.min(W.hero.maxHp, W.hero.hp + W.hero.maxHp*W.hero.regen*dt); }
   if(W.mode==='walk'){
-    for(const m of W.mons){ if(m.alive && Math.abs(m.x-h.x)<70 && Math.abs((m.d!=null?m.d:0.62)-(h.d!=null?h.d:0.62))<0.20){ enterBattle(m); break; } }
+    for(const m of W.mons){ if(m.alive && Math.abs(m.x-h.x)<70 && (!isoOn() || Math.abs((m.d!=null?m.d:0.62)-(h.d!=null?h.d:0.62))<0.20)){ enterBattle(m); break; } }
   }
   if(W.mode==='battle' && W.foe){
     const f=W.foe; f.flash=Math.max(0,f.flash-dt*4); f.knock*=Math.max(0,1-dt*8);
@@ -2525,7 +2555,7 @@ function update(dt){
 /* ---------- حلقة الرسم ---------- */
 function wloop(ts){
   if(!W.run) return;
-  const dt=Math.min(0.05,(ts-W.last)/1000||0.016); W.last=ts; W.t+=dt;
+  const dt0=Math.min(0.05,(ts-W.last)/1000||0.016); const spd=(S.gameSpeed||1); const dt=dt0*spd; W.last=ts; W.t+=dt;
   try{ update(dt); drawScene(); }catch(e){}
   W.raf=requestAnimationFrame(wloop);
 }
@@ -2594,6 +2624,10 @@ function hudUpdate(){
     const ready=!locked && W.foe && W.foe.alive && (W.foe.hp/W.foe.maxHp)<=0.30;
     fin.disabled=!ready; fin.classList.toggle('locked',locked); fin.classList.toggle('ready',ready);
     const fc=document.getElementById('hfincd'); if(fc){ const on=!locked&&!ready; fc.hidden=!on; fc.textContent=on?'':''; } }
+  const a1=document.getElementById('hauto1');
+  if(a1) a1.classList.toggle('on', !!(W.auto&&W.auto.on));
+  const spd=(S.gameSpeed||1);
+  document.querySelectorAll('#hspd .sp').forEach(b=>b.classList.toggle('on', Number(b.getAttribute('data-spd'))===spd));
   const m=document.getElementById('hmount'); if(m) m.textContent=W.hero.mounted?t('hud.dismount'):t('hud.mount');
   const fnd=document.getElementById('hfound'); if(fnd) fnd.style.display=S.founder?'':'none';
   const fl=document.getElementById('hfly'); if(fl){ fl.style.display=W.hero.mounted?'':'none'; fl.textContent=W.hero.flyT>0.5?t('hud.land'):t('hud.fly'); }
@@ -2647,7 +2681,7 @@ function startWorld(){
   const cv=document.getElementById('wcv'); if(!cv||!cv.getContext) return;
   W.cv=cv; W.ctx=cv.getContext('2d');
   resetWorld(); wresize(); try{ if(typeof applyDir==='function') applyDir(); }catch(e){}
-  if(!IMG.forest.complete) IMG.forest.addEventListener('load',()=>{ wresize(); });
+  if(IMG.forest && !IMG.forest.complete) IMG.forest.addEventListener('load',()=>{ wresize(); });
   W.run=true; W.last=performance.now(); W.t=0;
   window.addEventListener('resize', wresize);
   bindZoom();
@@ -2691,6 +2725,14 @@ function renderForest(){
           <button class="hb" data-act="wskill" id="hskill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg><span class="hb-l">${t('hud.skill')}</span><span class="cd" id="hskillcd" hidden></span></button>
           <button class="hb" data-act="wskill2" id="hskill2" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19L19 5"/><path d="M14 5h5v5"/><path d="M9 5H5v5"/></svg><span class="hb-l" id="hskill2l">2</span><span class="cd" id="hskill2cd" hidden></span></button>
           <button class="hb fin" data-act="wfin" id="hfin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2c3 5 6 7 6 11a6 6 0 01-12 0c0-4 3-6 6-11z"/><path d="M12 12c1.4 2 2 3 2 4.4A2 2 0 0112 18"/></svg><span class="hb-l">${t('hud.finisher')}</span><span class="cd" id="hfincd" hidden></span></button>
+        </div>
+        <div class="hauto" id="hauto">
+          <button class="ha" id="hauto1" data-act="auto1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg><span>${t('hud.autoAtk')}</span></button>
+          <div class="hspd" id="hspd">
+            <button class="sp" data-act="spd" data-spd="1">1</button>
+            <button class="sp" data-act="spd" data-spd="2">2</button>
+            <button class="sp" data-act="spd" data-spd="3">3</button>
+          </div>
         </div>
         <div class="wside">
           <button class="wbtn sm" data-act="wmount" id="hmount">${t('hud.mount')}</button>
@@ -3437,6 +3479,8 @@ document.addEventListener('click', ev=>{
   else if(act==="wmount"){ W.hero.mounted=!W.hero.mounted; W.hero.flyT=0; sfx("mount"); hudUpdate(); }
   else if(act==="wfly"){ W.hero.flyT = W.hero.flyT>0.5?0:1; sfx("fly"); hudUpdate(); }
   else if(act==="wcity"){ go("city"); }
+  else if(act==="auto1"){ W.auto.on=!W.auto.on; if(W.auto.on && W.mode!=="battle" && W.mode!=="dungeon") toast(window.t("hud.autoOn")); hudUpdate(); }
+  else if(act==="spd"){ S.gameSpeed=Number(t.getAttribute("data-spd"))||1; save(); hudUpdate(); }
   else if(act==="caves") go("caves");
   else if(act==="smith") go("smith");
   else if(act==="shop") go("shop");
