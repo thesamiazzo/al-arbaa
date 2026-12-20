@@ -1,0 +1,1134 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0e3d2e">
+<title>الأربعة</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --green:#14533f; --green-d:#0e3d2e; --green-dd:#0a2b20; --green-l:#1d6a50;
+  --cream:#f8f5ed; --gold:#c6ab72; --gold-l:#e3cfa0; --gold-d:#a1874f;
+  --red:#b5483f; --red-d:#7d2a25; --ok:#5fbf95;
+  --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;height:100%;}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;
+  background:var(--green-dd); color:var(--cream);
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+#app{
+  max-width:430px; margin:0 auto; height:100vh; height:100dvh;
+  background:
+    radial-gradient(120% 60% at 50% -10%, #1e6b51 0%, var(--green) 42%, var(--green-d) 78%, #0a2b20 100%);
+  display:flex; flex-direction:column;
+  padding:calc(10px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
+  position:relative; overflow:hidden;
+}
+#app::before{
+  content:""; position:absolute; inset:0; pointer-events:none; opacity:.06;
+  background-image:radial-gradient(var(--gold) 1px, transparent 1px);
+  background-size:22px 22px;
+}
+.screen{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0;position:relative;z-index:1;}
+
+/* top bar */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;}
+.topbar h1{font-size:20px;margin:0;font-weight:800;letter-spacing:.3px;color:var(--gold-l);}
+.gold{display:inline-flex;align-items:center;gap:7px;background:rgba(0,0,0,.28);
+  border:1px solid rgba(198,171,114,.45);border-radius:999px;padding:7px 13px;
+  font-weight:800;font-size:15px;color:var(--gold-l);}
+.coin{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f3dfa9,#c6ab72 60%,#8f743d);
+  box-shadow:0 0 0 1px rgba(0,0,0,.25) inset;display:inline-block;flex:0 0 auto;}
+
+/* buttons */
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  min-height:58px;width:100%;border-radius:var(--r);cursor:pointer;
+  border:1px solid var(--gold); color:var(--cream);
+  background:linear-gradient(180deg,#1d6a50,#123f30);
+  font-family:inherit;font-size:19px;font-weight:800;letter-spacing:.2px;
+  box-shadow:0 3px 0 rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.08);
+  transition:transform .07s ease, filter .12s ease;
+  user-select:none;
+}
+.btn:active{transform:translateY(2px) scale(.985);filter:brightness(1.08);}
+.btn.primary{background:linear-gradient(180deg,#e3cfa0,#c6ab72);color:#20180a;border-color:#f0e0b6;
+  box-shadow:0 3px 0 rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.5);}
+.btn.ghost{background:rgba(248,245,237,.06);border-color:rgba(198,171,114,.4);font-size:17px;min-height:50px;}
+.btn.small{min-height:44px;font-size:16px;border-radius:13px;}
+.btn[disabled]{opacity:.45;pointer-events:none;filter:grayscale(.4);}
+.btn .sub{font-size:12px;font-weight:600;opacity:.8;}
+
+.panel{background:rgba(10,43,32,.42);border:1px solid rgba(198,171,114,.3);
+  border-radius:var(--r);padding:13px;}
+.row{display:flex;align-items:center;gap:10px;}
+.spread{justify-content:space-between;}
+.muted{opacity:.72;font-size:14px;line-height:1.5;}
+.hr{height:1px;background:linear-gradient(90deg,transparent,rgba(198,171,114,.4),transparent);margin:2px 0;}
+
+/* home */
+.hero-band{display:flex;justify-content:center;align-items:flex-end;gap:2px;padding:6px 0 2px;}
+.hero-band svg{width:78px;height:94px;}
+.title-wrap{text-align:center;padding:2px 0 6px;}
+.title-wrap .big{font-size:34px;font-weight:900;color:var(--gold-l);letter-spacing:1px;line-height:1.1;
+  text-shadow:0 2px 0 rgba(0,0,0,.35);}
+.title-wrap .sub{font-size:14px;opacity:.75;margin-top:5px;}
+.menu{display:flex;flex-direction:column;gap:11px;margin-top:auto;margin-bottom:auto;}
+
+/* cave cards */
+.cave{display:flex;gap:12px;align-items:center;padding:14px;border-radius:var(--r);
+  background:rgba(10,43,32,.5);border:1px solid rgba(198,171,114,.32);}
+.cave.locked{opacity:.5;}
+.cave .cname{font-weight:800;font-size:18px;color:var(--cream);}
+.cave .cmeta{font-size:13px;opacity:.72;margin-top:3px;}
+.cave .badge{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--gold);color:var(--gold-l);}
+.cave .badge.done{background:var(--gold);color:#20180a;border-color:var(--gold);}
+
+/* battle */
+.bhead{display:flex;align-items:center;justify-content:space-between;font-size:14px;opacity:.9;}
+.dots{display:flex;gap:5px;align-items:center;}
+.dot{width:9px;height:9px;border-radius:50%;background:rgba(248,245,237,.22);border:1px solid rgba(198,171,114,.3);}
+.dot.on{background:var(--gold);border-color:var(--gold-l);}
+.dot.boss{width:13px;height:13px;border-radius:4px;}
+.arena{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:6px 0;}
+.side{display:flex;flex-direction:column;justify-content:center;gap:8px;flex:1;}
+.side-label{font-size:11px;opacity:.45;letter-spacing:.5px;}
+.unitrow{display:flex;justify-content:center;gap:8px;min-height:104px;align-items:flex-start;}
+.unit{width:78px;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;}
+.unit svg{width:64px;height:78px;display:block;filter:drop-shadow(0 5px 5px rgba(0,0,0,.38));transition:transform .12s ease, opacity .3s ease, filter .3s ease;}
+.unit .nm{font-size:11px;opacity:.85;font-weight:700;white-space:nowrap;}
+.unit .bar{width:64px;height:7px;border-radius:4px;background:rgba(0,0,0,.45);
+  border:1px solid rgba(198,171,114,.35);overflow:hidden;position:relative;}
+.unit .fill{height:100%;width:100%;border-radius:3px;transition:width .25s ease;background:linear-gradient(90deg,#5fbf95,#2f8f6c);}
+.unit.enemy .fill{background:linear-gradient(90deg,#d4705f,#a13a30);}
+.unit.boss{width:112px;}
+.unit.boss svg{width:96px;height:116px;filter:drop-shadow(0 6px 10px rgba(180,60,40,.35));}
+.unit.boss .bar{width:104px;height:9px;}
+.unit.boss .nm{font-size:13px;color:#f0b9a8;letter-spacing:.5px;}
+.unit.dead svg{opacity:.22;filter:grayscale(1);transform:translateY(6px) scale(.9);}
+.unit.dead .nm,.unit.dead .bar{opacity:.25;}
+.unit.acting svg{animation:lunge .34s ease;}
+.unit.enemy.acting svg{animation:lungeE .34s ease;}
+.unit.hurt svg{animation:hurt .3s ease;}
+.unit.healed svg{animation:healPulse .45s ease;}
+@keyframes lunge{0%{transform:translateY(0)}40%{transform:translateY(-9px) scale(1.05)}100%{transform:translateY(0)}}
+@keyframes lungeE{0%{transform:translateY(0)}40%{transform:translateY(9px) scale(1.05)}100%{transform:translateY(0)}}
+@keyframes hurt{0%{transform:translateX(0);filter:brightness(2.2)}30%{transform:translateX(4px)}60%{transform:translateX(-3px)}100%{transform:translateX(0)}}
+@keyframes healPulse{0%{filter:drop-shadow(0 0 0 rgba(95,191,149,0))}50%{filter:drop-shadow(0 0 8px rgba(95,191,149,.9))}100%{filter:none}}
+.float{position:absolute;top:30px;right:50%;transform:translateX(50%);font-weight:900;font-size:15px;
+  pointer-events:none;animation:floatUp .95s ease-out forwards;text-shadow:0 1px 2px #04120d, 0 0 7px rgba(4,18,13,.95);z-index:5;}
+.float.dmg{color:#ffb0a2;}
+.float.heal{color:#8ff0c4;}
+.float.crit{font-size:19px;color:#ffd9a0;}
+@keyframes floatUp{0%{opacity:0;transform:translate(50%,6px) scale(.8)}20%{opacity:1;transform:translate(50%,0) scale(1.05)}
+  100%{opacity:0;transform:translate(50%,-30px) scale(1)}}
+.vs{display:flex;align-items:center;justify-content:center;gap:8px;opacity:.35;}
+.vs .line{height:1px;flex:1;background:linear-gradient(90deg,transparent,rgba(198,171,114,.6),transparent);}
+.vs .txt{font-size:11px;letter-spacing:2px;color:var(--gold);}
+
+.skillbar{display:flex;gap:10px;align-items:stretch;}
+.skill{flex:1;position:relative;overflow:hidden;min-height:62px;border-radius:16px;
+  border:1px solid var(--gold);background:linear-gradient(180deg,#2a7d5f,#17553f);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-weight:800;font-size:16px;color:var(--cream);cursor:pointer;transition:transform .07s;}
+.skill:active{transform:scale(.97);}
+.skill .cd{position:absolute;inset:0;background:rgba(6,26,19,.72);display:flex;align-items:center;justify-content:center;
+  font-size:24px;font-weight:900;color:var(--gold-l);}
+.skill .cd.hide{display:none;}
+.skill .tip{font-size:11px;font-weight:600;opacity:.8;}
+.speed{width:74px;min-height:62px;border-radius:16px;border:1px solid rgba(198,171,114,.45);
+  background:rgba(0,0,0,.25);color:var(--gold-l);font-weight:900;font-size:15px;display:flex;
+  align-items:center;justify-content:center;font-family:inherit;cursor:pointer;}
+.speed:active{transform:scale(.96);}
+
+/* reward */
+.reward-card{display:flex;align-items:center;gap:12px;padding:16px;min-height:94px;border-radius:16px;cursor:pointer;
+  background:linear-gradient(180deg,rgba(29,106,80,.55),rgba(10,43,32,.7));
+  border:1px solid rgba(198,171,114,.45);transition:transform .07s;}
+.reward-card:active{transform:scale(.985);}
+.reward-card .ic{width:42px;height:42px;flex:0 0 auto;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  background:rgba(198,171,114,.16);border:1px solid rgba(198,171,114,.4);}
+.reward-card .tt{font-weight:800;font-size:17px;}
+.reward-card .dd{font-size:13px;opacity:.75;margin-top:2px;}
+
+/* list rows (smith/shop) */
+.item{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;
+  background:rgba(10,43,32,.45);border:1px solid rgba(198,171,114,.28);}
+.item .ic{width:44px;height:44px;border-radius:12px;background:rgba(198,171,114,.12);
+  border:1px solid rgba(198,171,114,.3);display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
+.item .tt{font-weight:800;font-size:16px;}
+.item .dd{font-size:12.5px;opacity:.7;margin-top:2px;}
+.buybtn{min-width:88px;min-height:46px;border-radius:13px;border:1px solid var(--gold);
+  background:linear-gradient(180deg,#e3cfa0,#c6ab72);color:#20180a;font-weight:900;font-size:15px;
+  font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;}
+.buybtn[disabled]{opacity:.4;pointer-events:none;}
+.buybtn.owned{background:rgba(198,171,114,.15);color:var(--gold-l);border-color:rgba(198,171,114,.4);}
+
+.pips{display:flex;gap:4px;margin-top:6px;}
+.pip{width:16px;height:7px;border-radius:3px;background:rgba(248,245,237,.15);}
+.pip.on{background:var(--gold);}
+
+/* modal */
+.sheet-bg{position:fixed;inset:0;background:rgba(4,18,13,.72);z-index:50;display:flex;align-items:flex-end;
+  justify-content:center;animation:fadeIn .18s ease;}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.sheet{width:100%;max-width:430px;max-height:92vh;overflow-y:auto;background:linear-gradient(180deg,#17553f,#0d3527);
+  border-top:1px solid rgba(198,171,114,.5);border-radius:22px 22px 0 0;padding:16px 14px calc(18px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;gap:10px;animation:slideUp .22s ease;}
+@keyframes slideUp{from{transform:translateY(40px);opacity:.4}to{transform:translateY(0);opacity:1}}
+.sheet h2{font-size:18px;margin:0 0 2px;color:var(--gold-l);}
+.hero-pick{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;cursor:pointer;
+  border:1px solid rgba(198,171,114,.3);background:rgba(0,0,0,.2);}
+.hero-pick:active{background:rgba(198,171,114,.14);}
+.hero-pick svg{width:40px;height:48px;}
+.hero-pick .tt{font-weight:800;font-size:15px;}
+.hero-pick .dd{font-size:12px;opacity:.7;}
+
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:80;
+  background:rgba(6,26,19,.94);border:1px solid var(--gold);color:var(--cream);
+  padding:10px 16px;border-radius:12px;font-size:14px;font-weight:700;animation:floatUp2 2.2s ease forwards;
+  pointer-events:none;max-width:88%;text-align:center;}
+@keyframes floatUp2{0%{opacity:0;transform:translate(-50%,10px)}12%{opacity:1;transform:translate(-50%,0)}
+  80%{opacity:1}100%{opacity:0;transform:translate(-50%,-8px)}}
+
+.result-big{font-size:32px;font-weight:900;text-align:center;color:var(--gold-l);margin:6px 0;}
+.center{text-align:center;}
+.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding-bottom:4px;}
+.fill-center{justify-content:center;}
+.stats{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;opacity:.85;}
+@media (max-height:720px){
+  .hero-band svg{width:62px;height:76px;}
+  .menu{gap:8px;}
+  .btn{min-height:50px;font-size:17px;}
+  .btn.ghost{min-height:46px;}
+  .screen{gap:9px;}
+  .panel{padding:10px;}
+  .stats{font-size:12px;}
+  .chip{padding:4px 9px;}
+}
+.chip{background:rgba(0,0,0,.25);border:1px solid rgba(198,171,114,.3);border-radius:999px;padding:5px 11px;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* ===================== الأربعة — نموذج أولي ===================== */
+
+/* ---------- بيانات ---------- */
+const HEROES = {
+  spear: { key:"spear", name:"الرمّاح", row:"front", hp:170, atk:34, hits:2, color:"#4fa08b", role:"يضرب عدوين ويصل للصفّين" },
+  sword: { key:"sword", name:"السيّاف", row:"front", hp:260, atk:26, dr:0.30, color:"#8fa8b8", role:"يتلقّى الضربات، صحة عالية" },
+  bow:   { key:"bow",   name:"القنّاص", row:"back",  hp:120, atk:46, color:"#c98b4b", role:"يصل للصفّ الخلفي ووحده يقتل المعالج" },
+  healer:{ key:"healer",name:"المعالج", row:"back",  hp:140, atk:9, heal:30, color:"#c6ab72", role:"يشفي كل جولة، وشفاء كبير بيدك" }
+};
+const HERO_ORDER = ["spear","sword","bow","healer"];
+
+const ETYPES = {
+  g:{ name:"غول",   hp:230, atk:15, row:"front" },
+  b:{ name:"وحش",   hp:340, atk:22, row:"front" },
+  a:{ name:"رامي",  hp:170, atk:18, row:"back" },
+  s:{ name:"شامان", hp:200, atk:6,  row:"back", heal:24 }
+};
+
+const CAVES = [
+  { id:1, name:"كهف الرماد", mult:1.10, gold:1.0, desc:"غيلان وضعفاء — بداية الطريق",
+    rooms:[["g","g"],["g","g","g"],["g","g","a"],["b","g","g"],["b","g","a","s"]],
+    boss:{ name:"سيّد الرماد", hp:1150, atk:48, row:"front", boss:true } },
+  { id:2, name:"كهف العظام", mult:1.45, gold:1.9, desc:"عظام تتحرّك — تحتاج عتادًا",
+    rooms:[["g","g","b"],["b","a","g"],["b","b","a"],["b","g","a","s"],["b","b","a","s"]],
+    boss:{ name:"حارس العظام", hp:1900, atk:62, row:"front", boss:true } },
+  { id:3, name:"كهف اللهب", mult:1.85, gold:3.2, desc:"لهب ونهاية — للأبطال المجهّزين",
+    rooms:[["b","b","a"],["b","a","a","s"],["b","b","a","s"],["b","b","b","s"],["b","b","a","s"]],
+    boss:{ name:"ملك اللهب", hp:2800, atk:80, row:"front", boss:true } }
+];
+
+const GEAR = [
+  { id:"w1", name:"رمح صدئ",     slot:"weapon", atk:6,  price:55  },
+  { id:"w2", name:"سيف فولاذي",  slot:"weapon", atk:14, price:140 },
+  { id:"w3", name:"قوس مرصّع",   slot:"weapon", atk:26, price:300 },
+  { id:"a1", name:"درع جلدي",    slot:"armor",  hp:40,  price:55  },
+  { id:"a2", name:"درع حديدي",   slot:"armor",  hp:95,  price:140 },
+  { id:"a3", name:"درع ذهبي",    slot:"armor",  hp:170, price:300 },
+  { id:"c1", name:"تميمة عشبية", slot:"charm",  heal:7, price:60  },
+  { id:"c2", name:"خاتم النور",  slot:"charm",  heal:15,price:150 },
+  { id:"c3", name:"قلادة القمر", slot:"charm",  heal:26,price:320 }
+];
+const GEAR_BY_ID = {}; GEAR.forEach(g=>GEAR_BY_ID[g.id]=g);
+
+const SMITH = {
+  weapon:{ name:"مسار السلاح", desc:"+8% هجوم لكل الأبطال", cost:l=>60+38*l },
+  armor: { name:"مسار الدرع",  desc:"+8% صحة لكل الأبطال",  cost:l=>60+38*l },
+  potion:{ name:"مسار الجرعة", desc:"شفاء أكبر وأسرع",       cost:l=>70+44*l }
+};
+
+/* ---------- الحفظ ---------- */
+const KEY = "arbaa_save_v1";
+const FRESH = () => ({
+  gold:0, tracks:{weapon:0,armor:0,potion:0}, gear:[],
+  equip:{spear:null,sword:null,bow:null,healer:null},
+  cleared:{1:false,2:false,3:false}, runs:0, wins:0, deepest:0, run:null
+});
+let S = FRESH();
+function loadSave(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return;
+    const p = JSON.parse(raw);
+    const f = FRESH();
+    S = Object.assign(f, p);
+    S.tracks = Object.assign(f.tracks, p.tracks||{});
+    S.equip  = Object.assign(f.equip,  p.equip||{});
+    S.cleared= Object.assign(f.cleared,p.cleared||{});
+    if(!Array.isArray(S.gear)) S.gear=[];
+  }catch(e){ S = FRESH(); }
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+/* ---------- حسابات ---------- */
+function runBuff(){ return (S.run && S.run.buffs) ? S.run.buffs : {atk:0,hp:0}; }
+function gearOf(heroKey){
+  const id = S.equip[heroKey];
+  return id ? GEAR_BY_ID[id] : null;
+}
+function heroStats(k){
+  const b = HEROES[k], g = gearOf(k), buff = runBuff();
+  const atk  = Math.round((b.atk + (g&&g.atk?g.atk:0)) * (1 + 0.08*S.tracks.weapon) * (1 + buff.atk));
+  const maxHp= Math.round((b.hp  + (g&&g.hp ?g.hp :0)) * (1 + 0.08*S.tracks.armor)  * (1 + buff.hp));
+  const heal = Math.round(((b.heal||0) + (g&&g.heal?g.heal:0)) * (1 + 0.06*S.tracks.potion));
+  return { atk, maxHp, heal };
+}
+function bigHealAmount(){ return Math.round(42 + 17*S.tracks.potion); }
+function bigHealCd(){ return Math.max(3, Math.round((6 - 0.4*S.tracks.potion)*10)/10); }
+
+/* ---------- رسم الأبطال (أشكال SVG بسيطة) ---------- */
+function svgHero(k){
+  const skin="#f0dcb4", dark="#20362d";
+  const c = HEROES[k].color;
+  if(k==="spear") return `<svg viewBox="0 0 60 72" aria-hidden="true">
+    <line x1="14" y1="69" x2="46" y2="9" stroke="#9c7c4e" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M46 9 l7 -4 -3 9 z" fill="#d8e0dc"/>
+    <rect x="24" y="47" width="5.5" height="18" rx="2.7" fill="${dark}"/>
+    <rect x="31" y="47" width="5.5" height="18" rx="2.7" fill="${dark}"/>
+    <path d="M30 23 q9.5 0 9.5 9 v11 q0 6 -9.5 6 t-9.5 -6 v-11 q0 -9 9.5 -9z" fill="${c}"/>
+    <path d="M21 16 a9 9 0 0 1 18 0 z" fill="#c6ab72"/>
+    <circle cx="30" cy="16" r="7" fill="${skin}"/>
+    <path d="M21 15 a9 9 0 0 1 18 0 z" fill="#c6ab72" opacity=".95"/>
+    <line x1="24" y1="31" x2="19" y2="42" stroke="${skin}" stroke-width="4.4" stroke-linecap="round"/>
+    <line x1="36" y1="31" x2="40" y2="40" stroke="${skin}" stroke-width="4.4" stroke-linecap="round"/>
+  </svg>`;
+  if(k==="sword") return `<svg viewBox="0 0 60 72" aria-hidden="true">
+    <rect x="22" y="48" width="6" height="17" rx="3" fill="${dark}"/>
+    <rect x="31" y="48" width="6" height="17" rx="3" fill="${dark}"/>
+    <path d="M30 23 q11 0 11 10 v10 q0 7 -11 7 t-11 -7 v-10 q0 -10 11 -10z" fill="${c}"/>
+    <line x1="42" y1="26" x2="42" y2="52" stroke="#d8e0dc" stroke-width="3.4" stroke-linecap="round"/>
+    <rect x="38" y="26" width="8" height="3" rx="1.5" fill="#c6ab72"/>
+    <circle cx="30" cy="16" r="7" fill="${skin}"/>
+    <path d="M21 15 a9 9 0 0 1 18 0 z" fill="#c6ab72"/>
+    <path d="M18 34 q0 -7 6 -8 v18 q-6 -1 -6 -6z" fill="#c6ab72" opacity=".9"/>
+    <line x1="36" y1="32" x2="40" y2="42" stroke="${skin}" stroke-width="4.4" stroke-linecap="round"/>
+  </svg>`;
+  if(k==="bow") return `<svg viewBox="0 0 60 72" aria-hidden="true">
+    <rect x="23" y="48" width="5.5" height="17" rx="2.7" fill="${dark}"/>
+    <rect x="30" y="48" width="5.5" height="17" rx="2.7" fill="${dark}"/>
+    <path d="M30 23 q8.5 0 8.5 9 v10 q0 6 -8.5 6 t-8.5 -6 v-10 q0 -9 8.5 -9z" fill="${c}"/>
+    <path d="M45 14 q10 20 0 40" stroke="#9c7c4e" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+    <line x1="45" y1="14" x2="45" y2="54" stroke="#f8f5ed" stroke-width="1.1"/>
+    <line x1="45" y1="34" x2="18" y2="34" stroke="#e3cfa0" stroke-width="1.8"/>
+    <path d="M18 34 l6 -3 v6z" fill="#e3cfa0"/>
+    <circle cx="30" cy="16" r="7" fill="${skin}"/>
+    <path d="M21 15 a9 9 0 0 1 18 0 z" fill="#c6ab72"/>
+    <line x1="24" y1="31" x2="38" y2="30" stroke="${skin}" stroke-width="4.2" stroke-linecap="round"/>
+  </svg>`;
+  return `<svg viewBox="0 0 60 72" aria-hidden="true">
+    <rect x="23" y="49" width="5.5" height="16" rx="2.7" fill="${dark}"/>
+    <rect x="30" y="49" width="5.5" height="16" rx="2.7" fill="${dark}"/>
+    <path d="M30 24 q8.5 0 8.5 9 v9 q0 6 -8.5 6 t-8.5 -6 v-9 q0 -9 8.5 -9z" fill="${c}"/>
+    <path d="M22 20 q8 -9 16 0 q-2 6 -8 6 t-8 -6z" fill="#e3cfa0"/>
+    <circle cx="30" cy="20" r="6.4" fill="${skin}"/>
+    <line x1="43" y1="20" x2="43" y2="64" stroke="#9c7c4e" stroke-width="2.8" stroke-linecap="round"/>
+    <circle cx="43" cy="17" r="5.2" fill="#8ff0c4" opacity=".85"/>
+    <circle cx="43" cy="17" r="8.4" fill="#8ff0c4" opacity=".18"/>
+    <line x1="36" y1="34" x2="41" y2="40" stroke="${skin}" stroke-width="4.2" stroke-linecap="round"/>
+  </svg>`;
+}
+
+function svgEnemy(t){
+  const dark="#3a1714", c="#8e3b34", skin="#d9a48f";
+  if(t==="g") return `<svg viewBox="0 0 60 72" aria-hidden="true">
+    <path d="M20 66 q-2 -18 4 -26 q-6 -8 2 -14 q4 -8 14 -4 q10 2 8 12 q8 6 4 16 q4 12 2 16z" fill="${c}"/>
+    <circle cx="26" cy="26" r="3" fill="#ffe9a8"/><circle cx="36" cy="26" r="3" fill="#ffe9a8"/>
+    <path d="M26 36 q5 5 10 0" stroke="${dark}" stroke-width="2" fill="none"/>
+    <path d="M18 40 l-7 6 l7 2z" fill="${skin}"/><path d="M46 40 l7 6 l-7 2z" fill="${skin}"/>
+    <path d="M24 18 l3 -6 l3 6z" fill="${dark}"/><path d="M34 18 l3 -6 l3 6z" fill="${dark}"/>
+  </svg>`;
+  if(t==="b") return `<svg viewBox="0 0 60 72" aria-hidden="true">
+    <rect x="20" y="52" width="8" height="16" rx="3" fill="${dark}"/>
+    <rect x="33" y="52" width="8" height="16" rx="3" fill="${dark}"/>
+    <path d="M30 20 q15 0 15 14 v14 q0 8 -15 8 t-15 -8 v-14 q0 -14 15 -14z" fill="${c}"/>
+    <circle cx="30" cy="16" r="7" fill="${skin}"/>
+    <path d="M22 12 q8 -7 16 0 q-3 3 -8 3 t-8 -3z" fill="${dark}"/>
+    <circle cx="26" cy="16" r="1.8" fill="#ffcf6b"/><circle cx="34" cy="16" r="1.8" fill="#ffcf6b"/>
+    <rect x="44" y="14" width="6" height="34" rx="3" fill="#6b4a2e" transform="rotate(12 47 31)"/>
+    <circle cx="47" cy="16" r="7" fill="${dark}"/>
+  </svg>`;
+  if(t==="a") return `<svg viewBox="0 0 60 72" aria-hidden="true">
+    <rect x="23" y="50" width="5" height="16" rx="2.5" fill="${dark}"/>
+    <rect x="31" y="50" width="5" height="16" rx="2.5" fill="${dark}"/>
+    <path d="M30 24 q8 0 8 9 v10 q0 6 -8 6 t-8 -6 v-10 q0 -9 8 -9z" fill="${c}"/>
+    <circle cx="30" cy="17" r="6.6" fill="${skin}"/>
+    <path d="M22 14 a8 8 0 0 1 16 0 z" fill="${dark}"/>
+    <path d="M16 18 q10 16 0 32" stroke="#6b4a2e" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+    <line x1="16" y1="18" x2="16" y2="50" stroke="#e8dcc0" stroke-width="1.1"/>
+  </svg>`;
+  if(t==="boss") return `<svg viewBox="0 0 60 72" aria-hidden="true">
+    <path d="M14 68 q-3 -20 6 -28 q-8 -10 4 -16 q6 -8 16 -2 q10 4 8 16 q8 8 4 18 q4 8 2 12z" fill="${c}"/>
+    <path d="M18 22 l-6 -10 l10 4z" fill="#e3cfa0"/><path d="M42 22 l6 -10 l-10 4z" fill="#e3cfa0"/>
+    <circle cx="26" cy="30" r="3.4" fill="#ffd166"/><circle cx="37" cy="30" r="3.4" fill="#ffd166"/>
+    <path d="M24 42 q7 6 14 0" stroke="${dark}" stroke-width="2.4" fill="none"/>
+    <path d="M22 50 l-6 4 M40 50 l6 4" stroke="${skin}" stroke-width="3" stroke-linecap="round"/>
+  </svg>`;
+  return `<svg viewBox="0 0 60 72" aria-hidden="true">
+    <path d="M30 14 q14 0 14 16 v22 q0 8 -14 8 t-14 -8 v-22 q0 -16 14 -16z" fill="${c}"/>
+    <circle cx="30" cy="28" r="7" fill="${skin}"/>
+    <path d="M22 24 q8 -9 16 0 q-3 4 -8 4 t-8 -4z" fill="${dark}"/>
+    <line x1="14" y1="20" x2="14" y2="62" stroke="#6b4a2e" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="14" cy="17" r="5" fill="#b06be0" opacity=".9"/>
+  </svg>`;
+}
+
+/* ---------- محرّك القتال ---------- */
+const B = { active:false, cave:null, room:0, isBoss:false, heroes:[], enemies:[], tick:0,
+  over:false, result:null, bigCd:0, speed:1, timer:null, carry:null, goldEarned:0, silent:false };
+
+const rnd = (a,b)=> a + Math.random()*(b-a);
+const vary = v => Math.max(1, Math.round(v * rnd(0.88, 1.12)));
+
+function buildHeroes(){
+  return HERO_ORDER.map(k=>{
+    const st = heroStats(k);
+    const carried = B.carry && B.carry[k]!=null ? B.carry[k] : st.maxHp;
+    const dead = carried < 0;
+    const hp = dead ? 0 : Math.min(st.maxHp, Math.round(carried + st.maxHp*0.30));
+    return { id:"h_"+k, key:k, name:HEROES[k].name, hp, maxHp:st.maxHp,
+      atk:st.atk, heal:st.heal, dr:HEROES[k].dr||0, alive:!dead, side:"hero" };
+  });
+}
+function buildEnemies(cave, room){
+  const list = [];
+  if(room===6){
+    const b = cave.boss;
+    list.push({ id:"e0", t:"boss", name:b.name, hp:b.hp, maxHp:b.hp, atk:b.atk,
+      row:"front", boss:true, alive:true, side:"enemy" });
+    return list;
+  }
+  const pattern = cave.rooms[room-1];
+  pattern.forEach((t,i)=>{
+    const et = ETYPES[t];
+    const hp  = Math.round(et.hp  * cave.mult * (1 + 0.09*(room-1)));
+    const atk = Math.round(et.atk * cave.mult * (1 + 0.05*(room-1)));
+    list.push({ id:"e"+i, t, name:et.name, hp, maxHp:hp, atk, row:et.row,
+      heal: et.heal ? Math.round(et.heal*cave.mult) : 0, alive:true, side:"enemy" });
+  });
+  return list;
+}
+function startRoom(caveId, room){
+  const cave = CAVES.find(c=>c.id===caveId);
+  B.cave = cave; B.room = room; B.isBoss = (room===6);
+  B.heroes = buildHeroes();
+  B.enemies = buildEnemies(cave, room);
+  B.tick = 0; B.over = false; B.result = null; B.bigCd = 0; B.active = true;
+  B.carry = {};
+  B.heroes.forEach(h=>B.carry[h.key] = h.alive ? h.hp : -1);
+}
+function aliveHeroes(){ return B.heroes.filter(h=>h.alive); }
+function aliveEnemies(){ return B.enemies.filter(e=>e.alive); }
+function frontEnemies(){ return aliveEnemies().filter(e=>e.row==="front"); }
+function backEnemies(){ return aliveEnemies().filter(e=>e.row==="back"); }
+
+function hurtHero(h, amount){
+  if(!h.alive) return 0;
+  const dmg = Math.max(1, Math.round(amount * (1 - h.dr)));
+  h.hp -= dmg;
+  if(h.hp<=0){ h.hp=0; h.alive=false; }
+  return dmg;
+}
+function hurtEnemy(e, amount){
+  if(!e.alive) return 0;
+  const dmg = Math.max(1, Math.round(amount));
+  e.hp -= dmg;
+  if(e.hp<=0){ e.hp=0; e.alive=false; }
+  return dmg;
+}
+function healHero(h, amount){
+  const before = h.hp;
+  h.hp = Math.min(h.maxHp, h.hp + Math.round(amount));
+  return h.hp - before;
+}
+function healEnemy(e, amount){
+  const before = e.hp;
+  e.hp = Math.min(e.maxHp, e.hp + Math.round(amount));
+  return e.hp - before;
+}
+function pickTarget(list){ return list.length ? list[Math.floor(Math.random()*list.length)] : null; }
+
+function heroAct(h, ev){
+  if(!h.alive) return;
+  if(h.key==="healer"){
+    const hurt = aliveHeroes().filter(x=>x.hp < x.maxHp).sort((a,b)=>(a.hp/a.maxHp)-(b.hp/b.maxHp));
+    if(hurt.length && Math.random() < 0.92){
+      const t = hurt[0];
+      const amt = healHero(t, vary(h.heal));
+      ev.push({type:"heal", id:t.id, val:amt});
+      ev.push({type:"act", id:h.id});
+      return;
+    }
+  }
+  if(h.key==="spear"){
+    let targets = frontEnemies().slice(0,2);
+    if(targets.length < 2) targets = targets.concat(backEnemies().slice(0, 2-targets.length));
+    if(!targets.length) return;
+    ev.push({type:"act", id:h.id});
+    targets.forEach(t=>{
+      const d = hurtEnemy(t, vary(h.atk));
+      ev.push({type:"dmg", id:t.id, val:d});
+      if(!t.alive) ev.push({type:"die", id:t.id});
+    });
+    return;
+  }
+  if(h.key==="sword"){
+    const t = frontEnemies()[0] || backEnemies()[0];
+    if(!t) return;
+    ev.push({type:"act", id:h.id});
+    const d = hurtEnemy(t, vary(h.atk));
+    ev.push({type:"dmg", id:t.id, val:d});
+    if(!t.alive) ev.push({type:"die", id:t.id});
+    return;
+  }
+  if(h.key==="bow"){
+    const back = backEnemies();
+    const shamans = back.filter(e=>e.t==="s");
+    const t = (shamans[0]) || back[0] || frontEnemies()[0];
+    if(!t) return;
+    ev.push({type:"act", id:h.id});
+    const d = hurtEnemy(t, vary(h.atk));
+    ev.push({type:"dmg", id:t.id, val:d});
+    if(!t.alive) ev.push({type:"die", id:t.id});
+    return;
+  }
+}
+
+function enemyAct(e, ev){
+  if(!e.alive) return;
+  if(e.t==="s"){
+    const hurt = aliveEnemies().filter(x=>x.hp < x.maxHp).sort((a,b)=>(a.hp/a.maxHp)-(b.hp/b.maxHp));
+    if(hurt.length && Math.random()<0.9){
+      const amt = healEnemy(hurt[0], vary(e.heal));
+      ev.push({type:"heal", id:hurt[0].id, val:amt});
+      ev.push({type:"act", id:e.id});
+      return;
+    }
+  }
+  if(e.boss && B.tick % 3 === 0){
+    ev.push({type:"act", id:e.id});
+    aliveHeroes().forEach(h=>{
+      const d = hurtHero(h, vary(e.atk*0.52));
+      ev.push({type:"dmg", id:h.id, val:d});
+      if(!h.alive) ev.push({type:"die", id:h.id});
+    });
+    return;
+  }
+  const hs = aliveHeroes();
+  if(!hs.length) return;
+  const front = hs.filter(h=>HEROES[h.key].row==="front");
+  const pool = (front.length && Math.random()<0.70) ? front : hs;
+  const t = pickTarget(pool);
+  ev.push({type:"act", id:e.id});
+  const d = hurtHero(t, vary(e.atk));
+  ev.push({type:"dmg", id:t.id, val:d});
+  if(!t.alive) ev.push({type:"die", id:t.id});
+}
+
+function step(){
+  if(B.over) return [];
+  B.tick++;
+  const ev = [];
+  B.heroes.forEach(h=>{ if(h.alive) heroAct(h, ev); });
+  B.enemies.forEach(e=>{ if(e.alive && !B.over) enemyAct(e, ev); });
+  if(B.bigCd>0) B.bigCd = Math.max(0, Math.round((B.bigCd-1)*10)/10);
+  if(!aliveEnemies().length){ B.over=true; B.result="win"; }
+  else if(!aliveHeroes().length){ B.over=true; B.result="lose"; }
+  return ev;
+}
+
+function useBigHeal(){
+  if(!B.active || B.over || B.bigCd>0) return null;
+  const amt = bigHealAmount();
+  const ev = [];
+  aliveHeroes().forEach(h=>{ const a = healHero(h, vary(amt)); ev.push({type:"heal", id:h.id, val:a}); });
+  B.bigCd = bigHealCd();
+  return ev;
+}
+
+/* ---------- محاكاة للتّوازن (بلا واجهة) ---------- */
+function simRun(caveId, tracks, gearIds, opt){
+  opt = opt||{};
+  const oldS = S;
+  S = JSON.parse(JSON.stringify(S));
+  S.tracks = Object.assign({weapon:0,armor:0,potion:0}, tracks||{});
+  S.gear = (gearIds||[]).slice();
+  S.equip = {spear:null,sword:null,bow:null,healer:null};
+  (gearIds||[]).forEach(id=>{
+    const g = GEAR_BY_ID[id]; if(!g) return;
+    // نضعها على أنسب بطل: هجوم للقنّاص/الرمّاح، صحة للسيّاف، شفاء للمعالج
+    if(g.slot==="weapon") S.equip.bow = id;
+    else if(g.slot==="armor") S.equip.sword = id;
+    else S.equip.healer = id;
+  });
+  S.run = {buffs:{atk:opt.atkBuff||0, hp:opt.hpBuff||0}};
+  B.silent = true; B.speed = 1; B.carry = null;
+  let gold = 0, hps = [], result = {win:false, room:0, ticks:0, gold:0, hps};
+  for(let room=1; room<=6; room++){
+    startRoom(caveId, room);
+    let guard = 0;
+    while(!B.over && guard++ < 400){
+      if(B.bigCd<=0){
+        const hpFrac = aliveHeroes().reduce((a,h)=>a+h.hp,0) / aliveHeroes().reduce((a,h)=>a+h.maxHp,0);
+        if(hpFrac < (opt.healAt||0.55)) useBigHeal();
+      }
+      step();
+    }
+    result.ticks += B.tick;
+    hps.push(Math.round(100*aliveHeroes().reduce((a,h)=>a+h.hp,0)/aliveHeroes().reduce((a,h)=>a+h.maxHp,0)));
+    if(B.result!=="win"){ result.room = room; result.win = false; result.gold = gold; S = oldS; B.silent=false; return result; }
+    // مكافأة الغرفة (سياسة: ذهب فقط)
+    gold += Math.round((14 + 5*room) * (B.cave.gold||1));
+    // شفاء بين الغرف
+    B.carry = {}; B.heroes.forEach(h=>B.carry[h.key] = h.alive ? h.hp : -1);
+  }
+  result.win = true; result.room = 6; result.gold = gold; result.ticks = result.ticks;
+  S = oldS; B.silent = false;
+  return result;
+}
+
+/* ---------- أيقونات صغيرة ---------- */
+function icon(n){
+  const g='#c6ab72';
+  const m={
+    coin:`<svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="${g}" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="${g}" opacity=".6"/></svg>`,
+    gear:`<svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 3 l4 6 -4 12 -4 -12z" fill="${g}" opacity=".85"/><path d="M8 9 h8" stroke="#0e3d2e" stroke-width="1.5"/></svg>`,
+    atk:`<svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 4 l6 8 h-4 v8 h-4 v-8 H6z" fill="${g}"/></svg>`,
+    hp:`<svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 3 l8 3 v6 q0 6 -8 9 q-8 -3 -8 -9 V6z" fill="none" stroke="${g}" stroke-width="2"/></svg>`,
+    heal:`<svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 20 s-8 -5 -8 -10 a4 4 0 0 1 8 -1 a4 4 0 0 1 8 1 c0 5 -8 10 -8 10z" fill="${g}" opacity=".9"/></svg>`,
+    track:`<svg width="24" height="24" viewBox="0 0 24 24"><rect x="4" y="12" width="16" height="5" rx="1.5" fill="${g}"/><rect x="8" y="8" width="8" height="4" rx="1.5" fill="${g}" opacity=".7"/><path d="M4 17 h16" stroke="${g}" stroke-width="2"/></svg>`
+  };
+  return m[n]||m.gear;
+}
+
+/* ---------- أدوات واجهة ---------- */
+const app = document.getElementById('app');
+let view = {name:"home"};
+function go(name, params){ view = Object.assign({name}, params||{}); render(); window.scrollTo(0,0); }
+function toast(msg){
+  const d = document.createElement('div');
+  d.className='toast'; d.textContent = msg;
+  document.body.appendChild(d);
+  setTimeout(()=>d.remove(), 2200);
+}
+function statText(g){
+  if(g.atk) return `+${g.atk} هجوم`;
+  if(g.hp)  return `+${g.hp} صحة`;
+  return `+${g.heal} شفاء`;
+}
+function slotName(s){ return s==="weapon"?"سلاح":s==="armor"?"درع":"تميمة"; }
+
+/* ---------- الشاشة الرئيسية ---------- */
+function renderHome(){
+  const run = S.run;
+  const clearedCount = [1,2,3].filter(i=>S.cleared[i]).length;
+  return `<div class="screen">
+    <div class="topbar">
+      <h1>الأربعة</h1>
+      <div class="gold"><span class="coin"></span>${S.gold}</div>
+    </div>
+    <div class="hero-band">${HERO_ORDER.map(k=>`<div style="display:flex;flex-direction:column;align-items:center;gap:2px">${svgHero(k)}<span style="font-size:11px;opacity:.6;font-weight:700">${HEROES[k].name}</span></div>`).join('')}</div>
+    <div class="title-wrap">
+      <div class="sub" style="font-size:16px;opacity:.85">أربعة أبطال، كهف، وطريق لا يعود</div>
+    </div>
+    <div class="menu">
+      ${run ? `<button class="btn primary" data-act="resume">متابعة الرحلة <span class="sub">${CAVES.find(c=>c.id===run.cave).name} · غرفة ${run.room}</span></button>` : ``}
+      <button class="btn ${run?'ghost':'primary'}" data-act="caves">ابدأ الرحلة</button>
+      <button class="btn" data-act="smith">الحدّاد <span class="sub">${S.tracks.weapon+S.tracks.armor+S.tracks.potion} ترقية</span></button>
+      <button class="btn" data-act="shop">المتجر</button>
+      <button class="btn" data-act="heroes">الأبطال</button>
+    </div>
+    <div class="center" style="font-size:11.5px;opacity:.45;letter-spacing:.3px">نسخة أولية · 3 كهوف · 4 أبطال</div>
+    <div class="panel stats">
+      <span class="chip">كهوف مكتملة ${clearedCount}/3</span>
+      <span class="chip">انتصارات ${S.wins}</span>
+      <span class="chip">محاولات ${S.runs}</span>
+      <span class="chip">أعمق غرفة ${S.deepest}/6</span>
+    </div>
+  </div>`;
+}
+
+/* ---------- اختيار الكهف ---------- */
+function renderCaves(){
+  return `<div class="screen">
+    <div class="topbar"><h1>الكهوف</h1><div class="gold"><span class="coin"></span>${S.gold}</div></div>
+    <div class="scroll fill-center">
+      ${CAVES.map((c,i)=>{
+        const locked = i>0 && !S.cleared[CAVES[i-1].id];
+        const done = S.cleared[c.id];
+        return `<div class="cave ${locked?'locked':''}" ${locked?'':`data-act="start" data-cave="${c.id}"`}>
+          <div style="flex:1">
+            <div class="row" style="gap:8px"><span class="cname">${c.name}</span>
+              ${done?`<span class="badge done">مكتمل</span>`:locked?`<span class="badge">مقفل</span>`:``}</div>
+            <div class="cmeta">${c.desc}</div>
+            <div class="cmeta">5 غرف + زعيم · ذهب ×${c.gold.toFixed(1)}</div>
+          </div>
+          <div style="font-size:22px;color:var(--gold);opacity:${locked?.3:.9}">‹</div>
+        </div>`;
+      }).join('')}
+    </div>
+    <button class="btn ghost" data-act="home">رجوع</button>
+  </div>`;
+}
+
+/* ---------- الحدّاد ---------- */
+function renderSmith(){
+  const rows = Object.keys(SMITH).map(k=>{
+    const lvl = S.tracks[k], cost = SMITH[k].cost(lvl), can = S.gold>=cost;
+    return `<div class="item">
+      <div class="ic">${icon(k==='weapon'?'atk':k==='armor'?'hp':'heal')}</div>
+      <div style="flex:1">
+        <div class="tt">${SMITH[k].name}</div>
+        <div class="dd">${SMITH[k].desc} · المستوى ${lvl}</div>
+        <div class="pips">${Array.from({length:8},(_,i)=>`<span class="pip ${i<lvl?'on':''}"></span>`).join('')}</div>
+      </div>
+      <button class="buybtn" data-act="upgrade" data-track="${k}" ${can?'':'disabled'}>
+        <span class="coin" style="width:12px;height:12px"></span>${cost}
+      </button>
+    </div>`;
+  }).join('');
+  return `<div class="screen">
+    <div class="topbar"><h1>الحدّاد</h1><div class="gold"><span class="coin"></span>${S.gold}</div></div>
+    <div class="muted">الترقيات دائمة — تبقى بعد الموت.</div>
+    <div class="scroll">${rows}</div>
+    <button class="btn ghost" data-act="home">رجوع</button>
+  </div>`;
+}
+
+/* ---------- المتجر ---------- */
+function renderShop(){
+  const rows = GEAR.map(g=>{
+    const owned = S.gear.includes(g.id);
+    const who = Object.keys(S.equip).find(k=>S.equip[k]===g.id);
+    const can = !owned && S.gold>=g.price;
+    return `<div class="item">
+      <div class="ic">${icon(g.atk?'atk':g.hp?'hp':'heal')}</div>
+      <div style="flex:1">
+        <div class="tt">${g.name}</div>
+        <div class="dd">${slotName(g.slot)} · ${statText(g)}${who?` · ${HEROES[who].name}`:''}</div>
+      </div>
+      ${owned
+        ? `<button class="buybtn owned" data-act="equipitem" data-id="${g.id}">تجهيز</button>`
+        : `<button class="buybtn" data-act="buy" data-id="${g.id}" ${can?'':'disabled'}>
+             <span class="coin" style="width:12px;height:12px"></span>${g.price}</button>`}
+    </div>`;
+  }).join('');
+  return `<div class="screen">
+    <div class="topbar"><h1>المتجر</h1><div class="gold"><span class="coin"></span>${S.gold}</div></div>
+    <div class="muted">العتاد دائم. بطل واحد يرتدي قطعة واحدة.</div>
+    <div class="scroll">${rows}</div>
+    <button class="btn ghost" data-act="home">رجوع</button>
+  </div>`;
+}
+
+/* ---------- الأبطال ---------- */
+function renderHeroes(){
+  const cards = HERO_ORDER.map(k=>{
+    const st = heroStats(k), g = gearOf(k);
+    return `<div class="item" data-act="hero" data-hero="${k}">
+      <div class="ic" style="background:none;border:none;width:48px;height:56px">${svgHero(k)}</div>
+      <div style="flex:1">
+        <div class="tt">${HEROES[k].name}</div>
+        <div class="dd">${HEROES[k].role}</div>
+        <div class="dd" style="opacity:.9">صحة ${st.maxHp} · هجوم ${st.atk}${k==='healer'?` · شفاء ${st.heal}`:''}</div>
+        <div class="dd" style="color:var(--gold-l)">${g?g.name+' — '+statText(g):'بلا عتاد'}</div>
+      </div>
+      <div style="font-size:20px;color:var(--gold);opacity:.7">‹</div>
+    </div>`;
+  }).join('');
+  return `<div class="screen">
+    <div class="topbar"><h1>الأبطال</h1><div class="gold"><span class="coin"></span>${S.gold}</div></div>
+    <div class="scroll">${cards}</div>
+    <button class="btn ghost" data-act="home">رجوع</button>
+  </div>`;
+}
+
+/* ---------- المعركة ---------- */
+function unitEl(u){
+  const isEnemy = u.side==="enemy";
+  const art = isEnemy ? svgEnemy(u.t) : svgHero(u.key);
+  return `<div class="unit ${isEnemy?'enemy':''} ${u.boss?'boss':''}" data-uid="${u.id}">
+    ${art}
+    <div class="nm">${u.name}</div>
+    <div class="bar"><div class="fill" style="width:100%"></div></div>
+  </div>`;
+}
+function renderBattle(){
+  const cave = B.cave, room = B.room;
+  const dots = Array.from({length:6},(_,i)=>{
+    const n=i+1, cls = n<room?'on':n===room?'on':'', boss=n===6?'boss':'';
+    return `<span class="dot ${cls} ${boss}"></span>`;
+  }).join('');
+  const eb = B.enemies.filter(e=>e.row==="back");
+  const ef = B.enemies.filter(e=>e.row==="front");
+  const hf = B.heroes.filter(h=>HEROES[h.key].row==="front");
+  const hb = B.heroes.filter(h=>HEROES[h.key].row==="back");
+  return `<div class="screen">
+    <div class="bhead">
+      <div style="font-weight:800;color:var(--gold-l)">${cave.name}</div>
+      <div class="dots">${dots}</div>
+      <div style="font-size:13px;opacity:.8">${room===6?'الزعيم':'الغرفة '+room+' من 5'}</div>
+    </div>
+    <div class="arena">
+      <div class="side">
+        ${eb.length?`<div class="unitrow" id="row-eb">${eb.map(unitEl).join('')}</div>`:''}
+        <div class="unitrow" id="row-ef">${ef.map(unitEl).join('')}</div>
+      </div>
+      <div class="vs"><div class="line"></div><div class="txt">${room===6?'الزعيم':'معركة'}</div><div class="line"></div></div>
+      <div class="side">
+        <div class="unitrow" id="row-hf">${hf.map(unitEl).join('')}</div>
+        ${hb.length?`<div class="unitrow" id="row-hb">${hb.map(unitEl).join('')}</div>`:''}
+      </div>
+    </div>
+    <div class="skillbar">
+      <div class="skill" id="bigbtn" data-act="bigheal">
+        <div>الشفاء الكبير</div>
+        <div class="tip">${bigHealAmount()} لكل بطل</div>
+        <div class="cd hide" id="bigcd"></div>
+      </div>
+      <button class="speed" id="spdbtn" data-act="speed">×${B.speed}</button>
+    </div>
+  </div>`;
+}
+
+function el(uid){ return document.querySelector(`[data-uid="${uid}"]`); }
+function floatOn(uid, text, cls){
+  const u = el(uid); if(!u) return;
+  const f = document.createElement('div');
+  f.className = 'float '+cls; f.textContent = text;
+  u.appendChild(f);
+  setTimeout(()=>f.remove(), 950);
+}
+function pulse(uid, cls){
+  const u = el(uid); if(!u) return;
+  u.classList.remove(cls); void u.offsetWidth; u.classList.add(cls);
+  setTimeout(()=>u.classList.remove(cls), 380);
+}
+function paint(ev){
+  const all = B.heroes.concat(B.enemies);
+  (ev||[]).forEach(e=>{
+    if(e.type==="act") pulse(e.id, "acting");
+    if(e.type==="dmg"){ pulse(e.id,"hurt"); floatOn(e.id, "-"+e.val, "dmg"); }
+    if(e.type==="heal" && e.val>0){ pulse(e.id,"healed"); floatOn(e.id, "+"+e.val, "heal"); }
+    if(e.type==="die"){ const u=el(e.id); if(u) u.classList.add('dead'); }
+  });
+  all.forEach(u=>{
+    const node = el(u.id); if(!node) return;
+    const fill = node.querySelector('.fill');
+    if(fill) fill.style.width = Math.max(0, 100*u.hp/u.maxHp) + "%";
+    if(!u.alive) node.classList.add('dead');
+  });
+  const cd = document.getElementById('bigcd');
+  if(cd){
+    if(B.bigCd>0){ cd.classList.remove('hide'); cd.textContent = Math.ceil(B.bigCd); }
+    else cd.classList.add('hide');
+  }
+  const sb = document.getElementById('spdbtn'); if(sb) sb.textContent = "×"+B.speed;
+}
+
+function battleLoop(){
+  if(!B.active || view.name!=="battle") return;
+  const ev = step();
+  paint(ev);
+  if(B.over){ setTimeout(finishBattle, 650); return; }
+  B.timer = setTimeout(battleLoop, Math.round(780/B.speed));
+}
+function stopLoop(){ if(B.timer){ clearTimeout(B.timer); B.timer=null; } }
+
+/* ---------- نهاية المعركة ---------- */
+function finishBattle(){
+  B.active = false; stopLoop();
+  if(B.result==="win"){
+    if(B.room===6){
+      const bonus = Math.round(100 + 70*B.cave.id);
+      S.gold += bonus;
+      S.cleared[B.cave.id] = true;
+      S.wins++; S.runs++; S.deepest = 6; S.run = null;
+      save();
+      go("result", {win:true, gold:bonus, room:6});
+      return;
+    }
+    const g = Math.round((18 + 7*B.room) * B.cave.gold);
+    S.gold += g;
+    S.deepest = Math.max(S.deepest, B.room);
+    if(S.run){ S.run.room = B.room+1; S.run.goldEarned = (S.run.goldEarned||0)+g; }
+    save();
+    go("reward", {gold:g});
+    return;
+  }
+  const earned = S.run ? (S.run.goldEarned||0) : 0;
+  S.runs++; S.deepest = Math.max(S.deepest, B.room); S.run = null;
+  save();
+  go("result", {win:false, room:B.room, gold:earned});
+}
+
+/* ---------- المكافآت ---------- */
+function makeRewards(){
+  const cave = B.cave;
+  const pool = [];
+  pool.push({kind:"gold", amount:Math.round((26+8*B.room)*cave.gold), title:"ذهب",
+    desc:`+${Math.round((26+8*B.room)*cave.gold)} ذهب`, ic:"coin"});
+  const unowned = GEAR.filter(g=>!S.gear.includes(g.id));
+  if(unowned.length){
+    const g = unowned[Math.floor(Math.random()*unowned.length)];
+    pool.push({kind:"gear", id:g.id, title:g.name, desc:`عتاد — ${statText(g)}`, ic:"gear"});
+  }
+  pool.push({kind:"atk", title:"غضب", desc:"+12% هجوم لبقية الرحلة", ic:"atk"});
+  pool.push({kind:"hp",  title:"دروع مؤقتة", desc:"+15% صحة لبقية الرحلة", ic:"hp"});
+  pool.push({kind:"heal",title:"راحة", desc:"شفاء 55% لكل الأبطال الآن", ic:"heal"});
+  pool.push({kind:"track",title:"بركة الحدّاد", desc:"+1 مستوى في مسار عشوائي", ic:"track"});
+  for(let i=pool.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]; }
+  const out = [], kinds = {};
+  for(const r of pool){ if(!kinds[r.kind] && out.length<3){ out.push(r); kinds[r.kind]=1; } }
+  return out;
+}
+function renderReward(){
+  if(!view.rewards) view.rewards = makeRewards();
+  const bars = B.heroes.map(h=>{
+    const pct = Math.max(0, Math.round(100*h.hp/h.maxHp));
+    const col = !h.alive ? "#5a5a5a" : pct>55 ? "linear-gradient(90deg,#5fbf95,#2f8f6c)" : pct>25 ? "linear-gradient(90deg,#d8b25f,#b08a35)" : "linear-gradient(90deg,#d4705f,#a13a30)";
+    return `<div style="flex:1;text-align:center">
+      <div style="font-size:11px;opacity:.65;margin-bottom:3px">${h.name}</div>
+      <div style="height:7px;border-radius:4px;background:rgba(0,0,0,.45);border:1px solid rgba(198,171,114,.3);overflow:hidden">
+        <div style="height:100%;width:${pct}%;background:${col};border-radius:3px"></div></div>
+      <div style="font-size:10.5px;opacity:.55;margin-top:2px">${h.alive?pct+'%':'سقط'}</div>
+    </div>`;
+  }).join('');
+  return `<div class="screen">
+    <div class="topbar"><h1>${B.room===6?'الزعيم':'الغرفة '+B.room+' نظيفة'}</h1>
+      <div class="gold"><span class="coin"></span>${S.gold}</div></div>
+    <div class="muted">اختر واحدة. الباقي يضيع.</div>
+    <div class="scroll fill-center">
+      ${view.rewards.map((r,i)=>`<div class="reward-card" data-act="reward" data-i="${i}">
+        <div class="ic">${icon(r.ic)}</div>
+        <div style="flex:1"><div class="tt">${r.title}</div><div class="dd">${r.desc}</div></div>
+        <div style="font-size:20px;color:var(--gold);opacity:.7">‹</div>
+      </div>`).join('')}
+    </div>
+    <div class="panel" style="margin-top:6px">
+      <div class="muted" style="margin-bottom:8px;font-size:12px">حالة الأبطال الآن</div>
+      <div style="display:flex;gap:10px">${bars}</div>
+    </div>
+  </div>`;
+}
+function applyReward(r){
+  if(r.kind==="gold"){ S.gold += r.amount; save(); nextRoom(); return; }
+  if(r.kind==="atk"){ S.run.buffs.atk = (S.run.buffs.atk||0) + 0.12; save(); nextRoom(); return; }
+  if(r.kind==="hp"){ S.run.buffs.hp = (S.run.buffs.hp||0) + 0.15; save(); nextRoom(); return; }
+  if(r.kind==="heal"){
+    B.heroes.forEach(h=>{ if(h.alive) healHero(h, h.maxHp*0.55); });
+    B.carry = {}; B.heroes.forEach(h=>B.carry[h.key] = h.alive ? h.hp : -1);
+    if(S.run){ S.run.carry = B.carry; }
+    save(); nextRoom(); return;
+  }
+  if(r.kind==="track"){
+    const keys=["weapon","armor","potion"];
+    S.tracks[keys[Math.floor(Math.random()*3)]]++;
+    save(); toast("ارتفع مستوى مسار في الحدّاد"); nextRoom(); return;
+  }
+  if(r.kind==="gear"){
+    S.gear.push(r.id); save();
+    openEquipSheet(r.id, ()=>nextRoom());
+    return;
+  }
+}
+function nextRoom(){
+  B.carry = {}; B.heroes.forEach(h=>B.carry[h.key] = h.alive ? h.hp : -1);
+  if(S.run){ S.run.carry = B.carry; save(); }
+  const cave = B.cave, next = B.room+1;
+  view.rewards = null;
+  startRoom(cave.id, next);
+  go("battle");
+}
+
+/* ---------- النتيجة ---------- */
+function renderResult(){
+  const w = view.win;
+  return `<div class="screen" style="justify-content:center">
+    <div class="result-big" style="color:${w?'var(--gold-l)':'#e8a79c'}">${w?'الكهف سقط':'سقط الأبطال'}</div>
+    <div class="center muted">${w?`أنهيت ${B.cave.name}. الذهب في جيبك.`:`وصلت إلى الغرفة ${view.room} من 6.`}</div>
+    <div class="panel center" style="margin:10px 0">
+      <div style="font-size:14px;opacity:.7">${w?'مكافأة الزعيم':'ذهب الجولة'}</div>
+      <div style="font-size:30px;font-weight:900;color:var(--gold-l)">+${view.gold||0}</div>
+      <div class="muted" style="margin-top:6px">رصيدك: ${S.gold}</div>
+    </div>
+    <button class="btn primary" data-act="smith">إلى الحدّاد</button>
+    <button class="btn ghost" data-act="caves">كهف آخر</button>
+    <button class="btn ghost" data-act="home">الرئيسية</button>
+  </div>`;
+}
+
+/* ---------- أوراق (sheets) ---------- */
+function closeSheet(){ const s=document.querySelector('.sheet-bg'); if(s) s.remove(); }
+function openEquipSheet(itemId, done){
+  const g = GEAR_BY_ID[itemId];
+  closeSheet();
+  const bg = document.createElement('div');
+  bg.className='sheet-bg';
+  bg.innerHTML = `<div class="sheet">
+    <h2>${g.name} — ${statText(g)}</h2>
+    <div class="muted">من يرتديها؟</div>
+    ${HERO_ORDER.map(k=>{
+      const cur = gearOf(k);
+      return `<div class="hero-pick" data-pick="${k}">
+        ${svgHero(k)}
+        <div style="flex:1"><div class="tt">${HEROES[k].name}</div>
+          <div class="dd">${cur?cur.name+' ('+statText(cur)+')':'بلا عتاد'}</div></div>
+        <div style="font-size:18px;color:var(--gold)">‹</div>
+      </div>`;
+    }).join('')}
+    <button class="btn ghost" id="laterbtn">لاحقاً</button>
+  </div>`;
+  document.body.appendChild(bg);
+  bg.addEventListener('click', ev=>{
+    if(ev.target===bg){ closeSheet(); if(done) done(); return; }
+    const pick = ev.target.closest('[data-pick]');
+    if(pick){
+      const k = pick.getAttribute('data-pick');
+      HERO_ORDER.forEach(h=>{ if(S.equip[h]===itemId) S.equip[h]=null; });
+      S.equip[k] = itemId;
+      save(); closeSheet(); toast(`${g.name} → ${HEROES[k].name}`); if(done) done(); return;
+    }
+    if(ev.target.closest('#laterbtn')){ closeSheet(); if(done) done(); }
+  });
+}
+function openHeroSheet(heroKey){
+  const k = heroKey;
+  const owned = S.gear.slice();
+  const equippedElsewhere = id => Object.keys(S.equip).some(h=>h!==k && S.equip[h]===id);
+  const rows = owned.length ? owned.map(id=>{
+    const g = GEAR_BY_ID[id]; if(!g) return '';
+    const cur = S.equip[k]===id;
+    const busy = equippedElsewhere(id);
+    return `<div class="item" style="margin-bottom:8px">
+      <div class="ic">${icon(g.atk?'atk':g.hp?'hp':'heal')}</div>
+      <div style="flex:1"><div class="tt">${g.name}</div>
+        <div class="dd">${slotName(g.slot)} · ${statText(g)}${busy?' · عند بطل آخر':''}</div></div>
+      <button class="buybtn ${cur?'owned':''}" data-wear="${id}">${cur?'مُلبَس':'تجهيز'}</button>
+    </div>`;
+  }).join('') : `<div class="muted">لا عتاد في الجرد. اشترِ من المتجر أو خذه مكافأة.</div>`;
+  closeSheet();
+  const bg = document.createElement('div');
+  bg.className='sheet-bg';
+  bg.innerHTML = `<div class="sheet">
+    <h2>${HEROES[k].name}</h2>
+    <div class="muted">${HEROES[k].role}</div>
+    <div class="scroll" style="max-height:52vh">${rows}</div>
+    <button class="btn ghost" id="closebtn">إغلاق</button>
+  </div>`;
+  document.body.appendChild(bg);
+  bg.addEventListener('click', ev=>{
+    if(ev.target===bg || ev.target.closest('#closebtn')){ closeSheet(); render(); return; }
+    const b = ev.target.closest('[data-wear]');
+    if(b){
+      const id = b.getAttribute('data-wear');
+      if(S.equip[k]===id){ S.equip[k]=null; } else {
+        HERO_ORDER.forEach(h=>{ if(S.equip[h]===id) S.equip[h]=null; });
+        S.equip[k]=id;
+      }
+      save(); openHeroSheet(k);
+    }
+  });
+}
+
+/* ---------- الرسم ---------- */
+function render(){
+  stopLoop();
+  if(view.name==="home") app.innerHTML = renderHome();
+  else if(view.name==="caves") app.innerHTML = renderCaves();
+  else if(view.name==="smith") app.innerHTML = renderSmith();
+  else if(view.name==="shop") app.innerHTML = renderShop();
+  else if(view.name==="heroes") app.innerHTML = renderHeroes();
+  else if(view.name==="battle") app.innerHTML = renderBattle();
+  else if(view.name==="reward") app.innerHTML = renderReward();
+  else if(view.name==="result") app.innerHTML = renderResult();
+  if(view.name==="battle"){ paint([]); if(!B.over) B.timer = setTimeout(battleLoop, 900); }
+}
+
+/* ---------- الأحداث ---------- */
+document.addEventListener('click', ev=>{
+  const t = ev.target.closest('[data-act]');
+  if(!t) return;
+  const act = t.getAttribute('data-act');
+  if(act==="home"){ go("home"); }
+  else if(act==="caves"){ go("caves"); }
+  else if(act==="smith"){ go("smith"); }
+  else if(act==="shop"){ go("shop"); }
+  else if(act==="heroes"){ go("heroes"); }
+  else if(act==="start"){
+    const id = parseInt(t.getAttribute('data-cave'),10);
+    S.run = {cave:id, room:1, goldEarned:0, buffs:{atk:0,hp:0}, carry:null};
+    save(); B.carry = null; startRoom(id,1); go("battle");
+  }
+  else if(act==="resume"){
+    const r = S.run;
+    B.carry = r.carry || null;
+    startRoom(r.cave, r.room);
+    go("battle");
+  }
+  else if(act==="upgrade"){
+    const k = t.getAttribute('data-track');
+    const cost = SMITH[k].cost(S.tracks[k]);
+    if(S.gold>=cost){ S.gold-=cost; S.tracks[k]++; save(); toast("ارتفع "+SMITH[k].name); render(); }
+  }
+  else if(act==="buy"){
+    const id = t.getAttribute('data-id'), g = GEAR_BY_ID[id];
+    if(!S.gear.includes(id) && S.gold>=g.price){
+      S.gold -= g.price; S.gear.push(id); save();
+      openEquipSheet(id, ()=>render());
+    }
+  }
+  else if(act==="equipitem"){ openEquipSheet(t.getAttribute('data-id'), ()=>render()); }
+  else if(act==="hero"){ openHeroSheet(t.getAttribute('data-hero')); }
+  else if(act==="bigheal"){
+    const e = useBigHeal();
+    if(e){ paint(e); }
+  }
+  else if(act==="speed"){ B.speed = B.speed===1?2:1; paint([]); }
+  else if(act==="reward"){
+    const i = parseInt(t.getAttribute('data-i'),10);
+    const r = view.rewards[i];
+    if(!r) return;
+    applyReward(r);
+  }
+});
+
+/* ---------- إقلاع ---------- */
+loadSave();
+render();
+
+/* خطّاف اختبار (لا واجهة) */
+window.__G = { get S(){return S;}, set S(v){S=v;}, B, simRun, startRoom, step, CAVES, GEAR, HEROES, save, loadSave, render, go, get view(){return view;} };
+</script>
+</body>
+</html>
