@@ -1922,7 +1922,7 @@ function hitFoe(mult,col){
   if(W.mode!=='battle'||!W.foe||!W.foe.alive||W.hero.hp<=0) return false;
   const f=W.foe;
   if(f.hidden){ wNum(f.x, GY-W.Hd*0.24, 'ضاعت', '#cfe6d8'); return false; }
-  const dmg=Math.round(W.hero.atk*mult*(0.88+Math.random()*0.24));
+  const dmg=Math.round(W.hero.atk*mult*(0.88+Math.random()*0.24)*(1+(f.defDown||0)));
   f.hp-=dmg; f.flash=1; f.knock=W.hero.face*11; W.shake=Math.min(14,6+mult*3); sfx('hit');
   burst(f.x+W.hero.face*8, GY-W.Hd*0.13, 14+Math.round(mult*4), col||'#ffe9b0');
   wNum(f.x, GY-W.Hd*0.20, '-'+dmg, col||'#ffe9b0');
@@ -1955,11 +1955,33 @@ function weaponSkill(slot){
     if(W.mode==='dungeon' && typeof dgHealAll==='function') dgHealAll(pct);
     sfx('reward'); return;
   }
-  if(W.mode==='dungeon'){ if(typeof dgStrike==='function') dgStrike(sk.mult, '#ffd9a0'); return; }
-  if(W.mode==='battle'){ W.strike=0.34; W.slash=0.30; W.slashBig=1; W.pendDmg=0.12; W.pendMul=sk.mult; sfx('swish'); sfx('mount'); }
+  if(W.mode==='dungeon'){ if(typeof dgStrike==='function') dgStrike(sk.mult, '#ffd9a0');
+    if(W.dg && W.dg.boss){ if(sk.stun) W.dg.boss.stunT=Math.max(W.dg.boss.stunT||0, sk.stun);
+      if(sk.defDown){ W.dg.boss.defDown=sk.defDown; W.dg.boss.defT=6; }
+      if(sk.stun) wtoast('الزعيم متجمّد — اضرب الآن'); }
+    return; }
+  if(W.mode==='battle'){
+    W.strike=0.34; W.slash=0.30; W.slashBig=1; W.pendDmg=0.12; W.pendMul=sk.mult; sfx('swish'); sfx('mount');
+    if(W.foe){ if(sk.stun) W.foe.stunT=Math.max(W.foe.stunT||0, sk.stun);
+      if(sk.defDown){ W.foe.defDown=sk.defDown; W.foe.defT=6; wtoast('كسرت دفاع العدو'); }
+      if(sk.stun) wtoast('العدو متجمّد — اضرب الآن'); }
+  }
 }
 function wSkill(){ weaponSkill(1); }
-function wSkill2(){ weaponSkill(2); }
+function weaponSkillB(slot){
+  const w = (typeof heroWeapon==='function')?heroWeapon():null; if(!w) return;
+  const sk=w.sk[1]; if(!sk) return;
+  if((W.cds.skillb||0)>0) return;
+  W.cds.skillb=sk.cd;
+  if(!sk.mult){ const pct=0.20; W.hero.hp=Math.min(W.hero.maxHp, W.hero.hp+W.hero.maxHp*pct); sfx('reward'); return; }
+  if(W.mode==='dungeon'){ if(typeof dgStrike==='function') dgStrike(sk.mult, '#ffd9a0'); if(sk.stun&&W.dg) W.dg.boss.stunT=Math.max(W.dg.boss.stunT||0, sk.stun); return; }
+  if(W.mode==='battle'){ W.strike=0.4; W.slash=0.34; W.slashBig=1; W.pendDmg=0.12; W.pendMul=sk.mult; sfx('swish');
+    if(W.foe&&sk.stun){ W.foe.stunT=Math.max(W.foe.stunT||0, sk.stun); wtoast('سقط العدو أرضًا'); } }
+}
+function wSkill2(){
+  if(typeof heroWeapon2==='function' && heroWeapon2() && secondUnlocked()){ weaponSkill(2); return; }
+  weaponSkillB(1);
+}
 function wFin(){
   if(W.mode==='dungeon'){ if(W.strike>0) return; if(W.dg&&W.dg.boss.hp/W.dg.boss.maxHp>0.30){ wtoast('الفينش يعمل عندما يصبح الزعيم ضعيفًا'); return; } W.flash=0.7; dgStrike(3.4,'#ffd9a0'); sfx('die'); return; }
   if(W.mode!=='battle'||!W.foe||W.strike>0) return;
@@ -2024,9 +2046,12 @@ function update(dt){
         hitFoe(mul, W.slashBig===2?'#ffd9a0':'#ffe9b0'); W.slashBig=0; } }
     if(!f.alive){ W.foeDie-=dt; if(W.foeDie<=0) exitBattle(); }
     else {
+      if((f.stunT||0)>0){ f.stunT-=dt; f.state='idle'; f.tele=0; }
+      if((f.defT||0)>0){ f.defT-=dt; if(f.defT<=0) f.defDown=0; }
       W.foeT+=dt;
       const spd = f.enraged?0.62:1;
-      if(W.foeState==='idle'){
+      if((f.stunT||0)>0){ /* متجمّد */ }
+      else if(W.foeState==='idle'){
         if(f.kind==='heal' && f.healCd<=0 && f.hp<f.maxHp*0.7){ W.foeState='heal'; W.foeT=0; f.state='heal'; f.healFx=1; sfx('mount'); }
         else if(W.foeT>kd.wait*spd){
           if(f.kind==='ambush' && !f.hidden){ W.foeState='hide'; W.foeT=0; f.hideT=0; sfx('dodge'); }
@@ -2096,7 +2121,10 @@ function hudUpdate(){
   const sk2=document.getElementById('hskill2');
   if(sk2){ const on2=(typeof heroWeapon2==='function')&&heroWeapon2()&&secondUnlocked();
     sk2.style.display=on2?'':'none';
-    if(on2){ sk2.textContent=(W.cds.skill2>0?Math.ceil(W.cds.skill2)+'ث':heroWeapon2().sk[0].name); sk2.disabled=W.cds.skill2>0; } }
+        const w1=(typeof heroWeapon==='function')?heroWeapon():null, w2=heroWeapon2();
+    if(on2){ sk2.textContent=(W.cds.skill2>0?Math.ceil(W.cds.skill2)+'ث':w2.sk[0].name); sk2.disabled=W.cds.skill2>0; }
+    else if(w1 && w1.sk[1]){ sk2.style.display=''; const nm=w1.sk[1].name;
+      sk2.textContent=(W.cds.skillb>0?Math.ceil(W.cds.skillb)+'ث':nm); sk2.disabled=(W.cds.skillb||0)>0; } }
   const fin=document.getElementById('hfin');
   if(fin){ const locked=heroLv()<3;
     const ready=!locked && W.foe && W.foe.alive && (W.foe.hp/W.foe.maxHp)<=0.30;
@@ -2251,7 +2279,7 @@ function dgHeroHit(mult,col){
   const solo=canSolo();
   const atk=W.hero.atk*(solo?DGC.founderAtk:1)*((typeof attrMuls==='function'&&mult>1.5)?attrMuls().skill:1);
   const dmg=Math.round(atk*mult*(0.88+Math.random()*0.24));
-  d.boss.hp-=dmg; d.boss.flash=1; W.shake=Math.min(12,5+mult*3); sfx('hit');
+  d.boss.hp-=Math.round(dmg*(1+(d.boss.defDown||0))); d.boss.flash=1; W.shake=Math.min(12,5+mult*3); sfx('hit');
   wNum(dgBossX(), dgBossY()-30, '-'+dmg, col||'#ffe9b0');
   burst(dgBossX(), dgBossY(), 10+Math.round(mult*4), col||'#ffe9b0');
   if(d.boss.hp<=0){ d.boss.hp=0; d.over='win'; sfx('die'); W.shake=14;
@@ -2267,7 +2295,7 @@ function dgUpdate(dt){
   W.shake=Math.max(0,W.shake-dt*26); W.flash=Math.max(0,W.flash-dt*2.6);
   W.strike=Math.max(0,W.strike-dt); W.slash=Math.max(0,W.slash-dt);
   W.toastT=Math.max(0,W.toastT-dt);
-  W.cds.skill=Math.max(0,W.cds.skill-dt); W.cds.skill2=Math.max(0,(W.cds.skill2||0)-dt); W.cds.fin=Math.max(0,W.cds.fin-dt);
+  W.cds.skill=Math.max(0,W.cds.skill-dt); W.cds.skill2=Math.max(0,(W.cds.skill2||0)-dt); W.cds.skillb=Math.max(0,(W.cds.skillb||0)-dt); W.cds.fin=Math.max(0,W.cds.fin-dt);
   if(W.pendDmg!=null && W.pendDg){ W.pendDmg-=dt; if(W.pendDmg<=0){ const m=W.pendMul||1; W.pendDmg=null; W.pendDg=0; dgHeroHit(m, W.slashBig===2?'#ffd9a0':'#ffe9b0'); W.slashBig=0; } }
   if(W.hero.regen>0 && W.hero.hp>0) W.hero.hp=Math.min(W.hero.maxHp, W.hero.hp + W.hero.maxHp*W.hero.regen*dt);
   d.t+=dt; d.boss.flash=Math.max(0,d.boss.flash-dt*4); d.boss.ring=Math.max(0,d.boss.ring-dt*2);
@@ -2298,10 +2326,12 @@ function dgUpdate(dt){
   }
   // الزعيم
   const b=d.boss;
+  if((b.stunT||0)>0) b.stunT-=dt;
   if(b.hp>0){
     if(!b.rage && b.hp/b.maxHp<=DGC.rageAt){ b.rage=true; b.ring=1; wtoast('الزعيم غضب — اضرب بسرعة'); sfx('hurt'); W.shake=8; }
     b.t+=dt;
-    if(b.state==='idle'){ if(b.t>DGC.atkEvery){ b.state='tele'; b.t=0; b.aoe=(d.aoeNext=!d.aoeNext); sfx('swish'); } }
+    if((b.stunT||0)>0){ /* الزعيم متجمّد */ }
+    else if(b.state==='idle'){ if(b.t>DGC.atkEvery){ b.state='tele'; b.t=0; b.aoe=(d.aoeNext=!d.aoeNext); sfx('swish'); } }
     else if(b.state==='tele'){ if(b.t>=DGC.tele){ b.state='hit'; b.t=0;
         const mul=b.rage?DGC.rageMul:1;
         if(b.aoe){ W.flash=0.4; W.shake=10;
@@ -2788,6 +2818,9 @@ function setGender(g){
 }
 /* ===== الأسلحة: جدول كامل + خانة السلاح الثاني في المستوى ٤٠ ===== */
 const WEAPONS=[
+ {id:'fists',       name:'قبضات',       role:'تعطيل',   art:'sword',    pas:{atk:1.05,hp:1.12,spd:1.22},
+  sk:[{name:'صدمة',  mult:1.40, cd:6, stun:1.6, defDown:0.25, note:'تجمّد العدو وتكسر دفاعه'},
+      {name:'سلسلة ثلاثية', mult:3.00, cd:9, stun:1.2, note:'ثلاث ضربات، الأخيرة تُسقط العدو'}]},
  {id:'swordshield', name:'سيف ودرع',   role:'صف أمامي', art:'sword',    pas:{atk:1.00,hp:1.15,spd:1.00},
   sk:[{name:'صدع',   mult:1.95, cd:4, note:'ضربة قوية على هدف واحد'},
       {name:'جدار',  mult:0,    cd:6, note:'نصف الضرر عليك ٤ ثوان'}]},
