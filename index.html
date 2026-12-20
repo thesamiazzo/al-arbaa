@@ -1646,7 +1646,7 @@ function resetWorld(){
   W.hero.x=170; W.hero.tx=null; W.hero.moving=false; W.hero.face=1; W.hero.walk=0;
   W.hero.mounted=false; W.hero.fly=0; W.hero.flyT=0; W.hero.lunge=0; W.hero.hurtT=0;
   W.mode='walk'; W.foe=null; W.zoom=1; W.zoomT=1; W.camX=W.hero.x+34; W.camXT=W.hero.x+34; W.sparks=[]; W.dust=[];
-  W.kills=0; W.shake=0; W.toastMsg=''; W.toastT=0; W.cds={skill:0,fin:0}; W.nums=[]; W.slow=0; W.lvUp=0;
+  W.kills=0; W.shake=0; W.toastMsg=''; W.toastT=0; W.cds={skill:0,skill2:0,fin:0}; W.nums=[]; W.slow=0; W.lvUp=0;
   W.hero.maxHp=60+(S.gear?0:0)+((typeof buildHero==='function')?0:0);
   const bh=(typeof buildHero==='function')?buildHero():null;
   W.hero.maxHp = bh? (bh.maxHp||120) : 120; W.hero.hp=W.hero.maxHp;
@@ -1660,6 +1660,8 @@ function resetWorld(){
   W.hero.atk=Math.round((W.hero.atk+lb.atk)*am.atk*ef.atk);
   W.hero.moveMul=ef.speed;
   W.hero.regen=(am.regen||0)+((typeof eidoFx==='function')?eidoRegen():0);
+  if(typeof weaponBonus==='function'){ const wb=weaponBonus();
+    W.hero.maxHp=Math.round(W.hero.maxHp*wb.hp); W.hero.atk=Math.round(W.hero.atk*wb.atk); W.hero.moveMul=(W.hero.moveMul||1)*wb.spd; }
   if(S.founder){ W.hero.maxHp=Math.round(W.hero.maxHp*3.4); W.hero.atk=Math.round(W.hero.atk*2.2); }
   W.hero.hp=W.hero.maxHp;
 }
@@ -1938,12 +1940,26 @@ function wStrike(){
   if(W.mode!=='battle'||!W.foe||W.strike>0) return;
   W.strike=0.30; W.slash=0.26; W.pendDmg=0.10; W.pendMul=1.0; sfx('swish');
 }
-function wSkill(){
-  if(W.mode==='dungeon'){ if(W.strike>0||W.cds.skill>0) return; W.cds.skill=6; dgStrike(2.2,'#ffd9a0'); sfx('mount'); return; }
-  if(W.mode!=='battle'||!W.foe||W.strike>0||W.cds.skill>0) return;
-  if(heroLv()<2){ wtoast('المهارة تُفتح في المستوى ٢'); return; }
-  W.strike=0.34; W.slash=0.30; W.slashBig=1; W.pendDmg=0.12; W.pendMul=2.2; W.cds.skill=6; sfx('swish'); sfx('mount');
+function weaponSkill(slot){
+  const w = slot===2 ? ((typeof heroWeapon2==='function')?heroWeapon2():null) : ((typeof heroWeapon==='function')?heroWeapon():null);
+  if(!w) return;
+  const key = slot===2?'skill2':'skill';
+  if((W.cds[key]||0)>0) return;
+  if(slot===2 && typeof secondUnlocked==='function' && !secondUnlocked()){ wtoast('السلاح الثاني يُفتح في المستوى ٤٠'); return; }
+  const sk=w.sk[0];
+  W.cds[key]=sk.cd;
+  if(!sk.mult){
+    const pct=/شفاء/.test(sk.name)?0.30:0.20;
+    W.hero.hp=Math.min(W.hero.maxHp, W.hero.hp+W.hero.maxHp*pct);
+    wNum(W.hero.x, GY-W.Hd*0.26, '+'+Math.round(W.hero.maxHp*pct), '#7fd6a8');
+    if(W.mode==='dungeon' && typeof dgHealAll==='function') dgHealAll(pct);
+    sfx('reward'); return;
+  }
+  if(W.mode==='dungeon'){ if(typeof dgStrike==='function') dgStrike(sk.mult, '#ffd9a0'); return; }
+  if(W.mode==='battle'){ W.strike=0.34; W.slash=0.30; W.slashBig=1; W.pendDmg=0.12; W.pendMul=sk.mult; sfx('swish'); sfx('mount'); }
 }
+function wSkill(){ weaponSkill(1); }
+function wSkill2(){ weaponSkill(2); }
 function wFin(){
   if(W.mode==='dungeon'){ if(W.strike>0) return; if(W.dg&&W.dg.boss.hp/W.dg.boss.maxHp>0.30){ wtoast('الفينش يعمل عندما يصبح الزعيم ضعيفًا'); return; } W.flash=0.7; dgStrike(3.4,'#ffd9a0'); sfx('die'); return; }
   if(W.mode!=='battle'||!W.foe||W.strike>0) return;
@@ -2077,6 +2093,10 @@ function hudUpdate(){
   if(sk){ const locked=heroLv()<2;
     sk.textContent=locked?'مهارة (٢)':(W.cds.skill>0?Math.ceil(W.cds.skill)+'ث':'مهارة');
     sk.disabled=locked||W.cds.skill>0; sk.classList.toggle('locked',locked); }
+  const sk2=document.getElementById('hskill2');
+  if(sk2){ const on2=(typeof heroWeapon2==='function')&&heroWeapon2()&&secondUnlocked();
+    sk2.style.display=on2?'':'none';
+    if(on2){ sk2.textContent=(W.cds.skill2>0?Math.ceil(W.cds.skill2)+'ث':heroWeapon2().sk[0].name); sk2.disabled=W.cds.skill2>0; } }
   const fin=document.getElementById('hfin');
   if(fin){ const locked=heroLv()<3;
     const ready=!locked && W.foe && W.foe.alive && (W.foe.hp/W.foe.maxHp)<=0.30;
@@ -2162,6 +2182,7 @@ function renderForest(){
           <div class="wacts">
             <button class="wbtn atk" data-act="wstrike">اضرب</button>
             <button class="wbtn skl" data-act="wskill" id="hskill">مهارة</button>
+            <button class="wbtn skl" data-act="wskill2" id="hskill2" style="display:none">مهارة٢</button>
             <button class="wbtn fin" data-act="wfin" id="hfin">فينش</button>
           </div>
         </div>
@@ -2171,6 +2192,7 @@ function renderForest(){
           <button class="wbtn sm" data-act="wcave">الكهف</button>
           <button class="wbtn sm" data-act="fopen" id="hfound" style="display:none">المؤسس</button>
           <button class="wbtn sm" data-act="gopen">العتاد</button>
+          <button class="wbtn sm" data-act="wopen">السلاح</button>
           <button class="wbtn sm" data-act="wcity">المدينة</button>
           <button class="wbtn sm" data-act="dflee" id="hfle" style="display:none">انسحب</button>
         </div>
@@ -2245,7 +2267,7 @@ function dgUpdate(dt){
   W.shake=Math.max(0,W.shake-dt*26); W.flash=Math.max(0,W.flash-dt*2.6);
   W.strike=Math.max(0,W.strike-dt); W.slash=Math.max(0,W.slash-dt);
   W.toastT=Math.max(0,W.toastT-dt);
-  W.cds.skill=Math.max(0,W.cds.skill-dt); W.cds.fin=Math.max(0,W.cds.fin-dt);
+  W.cds.skill=Math.max(0,W.cds.skill-dt); W.cds.skill2=Math.max(0,(W.cds.skill2||0)-dt); W.cds.fin=Math.max(0,W.cds.fin-dt);
   if(W.pendDmg!=null && W.pendDg){ W.pendDmg-=dt; if(W.pendDmg<=0){ const m=W.pendMul||1; W.pendDmg=null; W.pendDg=0; dgHeroHit(m, W.slashBig===2?'#ffd9a0':'#ffe9b0'); W.slashBig=0; } }
   if(W.hero.regen>0 && W.hero.hp>0) W.hero.hp=Math.min(W.hero.maxHp, W.hero.hp + W.hero.maxHp*W.hero.regen*dt);
   d.t+=dt; d.boss.flash=Math.max(0,d.boss.flash-dt*4); d.boss.ring=Math.max(0,d.boss.ring-dt*2);
@@ -2298,6 +2320,11 @@ function dgUpdate(dt){
     else if(b.state==='hit'){ if(b.t>0.45){ b.state='idle'; b.t=0; } }
   }
   hudUpdate(); dgSyncHud();
+}
+function dgHealAll(pct){
+  const d=W.dg; if(!d) return;
+  dgParty().forEach(t=>{ if(t.hp>0){ const amt=Math.round(t.maxHp*pct*0.6); t.hp=Math.min(t.maxHp,t.hp+amt); t.healFx=1;
+    wNum(dgAllyX(t), dgAllyY(t)-16, '+'+amt, '#7fd6a8'); } });
 }
 function dgParty(){
   if(!W.dg) return [];
@@ -2562,6 +2589,7 @@ function openFounder(){
       <button class="wbtn sm" data-act="fmax">صفات قصوى</button>
       <button class="wbtn sm" data-act="fshop">كل العتاد</button>
       <button class="wbtn sm" data-act="fquest">أكمل المهام</button>
+      <button class="wbtn sm" data-act="flever">المستوى ٤٠</button>
     </div>
     <div class="dgp-row">
       <input id="fname" value="${playerName()}" maxlength="14" style="flex:1;min-width:110px;background:rgba(255,255,255,.07);border:1px solid rgba(198,171,114,.4);border-radius:9px;padding:7px 9px;color:#f8f5ed;font-size:13px;text-align:center">
@@ -2595,6 +2623,7 @@ document.addEventListener('click', ev=>{
   else if(a==='fclose'){ const el=document.getElementById('dgf'); if(el) el.remove(); }
   else if(a==='fmax'){ fMaxStats(); openFounder(); }
   else if(a==='fshop'){ fFreeShop(); openFounder(); }
+  else if(a==='flever'){ S.xp=Math.max(S.xp||0, 200*39); save(); toast('المؤسس: المستوى ٤٠ — السلاح الثاني مفتوح'); openFounder(); }
   else if(a==='fquest'){ fFinishQuests(); openFounder(); }
   else if(a==='buy' && S.founder){
     const id=t.getAttribute('data-id'), g=GEAR_BY_ID[id];
@@ -2757,6 +2786,83 @@ function setGender(g){
   if(!cosmeticAllowed()){ toast('تغيير الجنس يتطلب الشحن'); return false; }
   S.gender={spear:g,sword:g,bow:g,healer:g}; save(); return true;
 }
+/* ===== الأسلحة: جدول كامل + خانة السلاح الثاني في المستوى ٤٠ ===== */
+const WEAPONS=[
+ {id:'swordshield', name:'سيف ودرع',   role:'صف أمامي', art:'sword',    pas:{atk:1.00,hp:1.15,spd:1.00},
+  sk:[{name:'صدع',   mult:1.95, cd:4, note:'ضربة قوية على هدف واحد'},
+      {name:'جدار',  mult:0,    cd:6, note:'نصف الضرر عليك ٤ ثوان'}]},
+ {id:'axe',         name:'فأس حربية',  role:'ضرر ثقيل', art:'sword',    pas:{atk:1.18,hp:1.00,spd:0.95},
+  sk:[{name:'شق',    mult:2.30, cd:5, note:'ضربة عميقة'},{name:'دوار',mult:1.40, cd:7, note:'تضرب كل الأعداء'}]},
+ {id:'hammer',      name:'مطرقة',      role:'إسقاط',   art:'sword',    pas:{atk:1.10,hp:1.05,spd:0.95},
+  sk:[{name:'ارتجاج',mult:1.70, cd:5, note:'توقف تجهيز العدو'},{name:'هدم',mult:2.10,cd:8,note:'ضرر + إبطاء'}]},
+ {id:'spear',       name:'رمح',        role:'مدى',     art:'spear',    pas:{atk:1.08,hp:1.00,spd:1.05},
+  sk:[{name:'طعنة',  mult:2.00, cd:4, note:'توقف تجهيز العدو'},{name:'دوران',mult:1.85,cd:7,note:'ضربة واسعة'}]},
+ {id:'bow',         name:'قوس',        role:'بعيد',    art:'bow',      pas:{atk:1.12,hp:0.95,spd:1.05},
+  sk:[{name:'سهم نافذ',mult:2.10,cd:4,note:'يوقف التجهيز'},{name:'وابل',mult:1.30,cd:6,note:'يضرب الكل'}]},
+ {id:'guns',        name:'مسدسان',     role:'بعيد سريع',art:'bow',     pas:{atk:1.15,hp:0.90,spd:1.10},
+  sk:[{name:'رشقة',  mult:1.80, cd:3, note:'سريعة ومتكررة'},{name:'قصف',mult:1.60,cd:6,note:'يضرب الكل'}]},
+ {id:'cannon',      name:'مدفع',       role:'مساحة',   art:'bow',      pas:{atk:1.22,hp:0.95,spd:0.85},
+  sk:[{name:'قذيفة', mult:2.40, cd:7, note:'ضرر كبير'},{name:'انفجار',mult:1.55,cd:9,note:'يضرب الكل بقوة'}]},
+ {id:'staff',       name:'عصا سحرية',  role:'سحر',     art:'healer',   pas:{atk:1.20,hp:0.92,spd:1.00},
+  sk:[{name:'صاعقة', mult:2.20, cd:5, note:'ضرر سحري'},{name:'تجديد',mult:0,  cd:8,note:'شفاء ٢٠٪'}]},
+ {id:'wand',        name:'صولجان',     role:'معالج',   art:'healer',   pas:{atk:0.92,hp:1.05,spd:1.00},
+  sk:[{name:'شفاء',  mult:0,    cd:4, note:'شفاء ٣٠٪'},{name:'بركة', mult:0,  cd:6,note:'نصف الضرر ٤ ثوان'}]},
+ {id:'harp',        name:'قيثارة',     role:'دعم',     art:'healer',   pas:{atk:0.95,hp:1.02,spd:1.05},
+  sk:[{name:'لحن',   mult:0,    cd:5, note:'شفاء الفريق كله'},{name:'نشيد',mult:1.20,cd:8,note:'ضرر ويشفي'}]},
+ {id:'scythe',      name:'منجل',       role:'امتصاص',  art:'sword',    pas:{atk:1.10,hp:1.08,spd:1.00},
+  sk:[{name:'حصاد',  mult:1.90, cd:4, note:'يستعيد صحة من الضرر'},{name:'حلقة',mult:1.45,cd:7,note:'يضرب الكل ويستعيد'}]},
+ {id:'katar',       name:'كتار',       role:'سريع',    art:'sword',    pas:{atk:1.08,hp:0.95,spd:1.15},
+  sk:[{name:'وخز',   mult:1.50, cd:2, note:'تهدئة قصيرة'},{name:'عاصفة',mult:1.30,cd:6,note:'ثلاث ضربات سريعة'}]},
+ {id:'tachi',       name:'سيف طويل',   role:'ضربة واحدة',art:'sword',  pas:{atk:1.16,hp:0.98,spd:1.02},
+  sk:[{name:'سحب',   mult:2.60, cd:6, note:'ضربة واحدة قاتلة'},{name:'قص',  mult:1.70,cd:5,note:'ضرر ونزيف'}]},
+ {id:'shinobi',     name:'خناجر شينوبي',role:'اغتيال',  art:'sword',    pas:{atk:1.14,hp:0.92,spd:1.20},
+  sk:[{name:'ظل',    mult:2.45, cd:5, note:'ضربة من الخلف بضرر مضاعف'},{name:'دخان',mult:1.20,cd:7,note:'اختفاء وضربة'}]}
+];
+function wp(id){ return WEAPONS.filter(w=>w.id===id)[0]||WEAPONS[0]; }
+function heroWeapon(){ return wp(S.weapon||'swordshield'); }
+function heroWeapon2(){ return S.weapon2? wp(S.weapon2):null; }
+function secondUnlocked(){ return levelOf()>=40 || !!S.founder; }
+function weaponBonus(){
+  const a=heroWeapon(), b=(secondUnlocked()&&heroWeapon2())?heroWeapon2():null;
+  const mul=(k)=>{ let v=a.pas[k]; if(b) v=(v+b.pas[k])/2+0.06; return v; };
+  return {atk:mul('atk'), hp:mul('hp'), spd:mul('spd')};
+}
+function setWeapon(id){ S.weapon=id; save(); }
+function setWeapon2(id){ if(!secondUnlocked()){ toast('السلاح الثاني يُفتح في المستوى ٤٠'); return false; } S.weapon2=id; save(); return true; }
+
+/* ---- شاشة الأسلحة ---- */
+function openWeapons(){
+  const host=document.querySelector('.wstage')||document.body;
+  const old=document.getElementById('dgw'); if(old) old.remove();
+  const lv=levelOf(), un=secondUnlocked();
+  const row=(w,slot)=>{
+    const on=(slot===1? (S.weapon||'swordshield')===w.id : S.weapon2===w.id);
+    return `<div class="strow"><b>${w.name}</b><span>${w.role}</span>
+      <em>قوة ×${w.pas.atk.toFixed(2)} · صحة ×${w.pas.hp.toFixed(2)} · سرعة ×${w.pas.spd.toFixed(2)} — ${w.sk[0].name} / ${w.sk[1].name}</em>
+      <button class="wbtn sm ${on?'atk':''}" data-act="wpset" data-slot="${slot}" data-id="${w.id}" ${slot===2&&!un?'disabled':''}>${on?'مُجهّز':'جهّز'}</button></div>`;
+  };
+  const list=WEAPONS.map(w=>row(w,1)).join('');
+  const list2=WEAPONS.map(w=>row(w,2)).join('');
+  const el=document.createElement('div'); el.className='dgparty'; el.id='dgw';
+  el.innerHTML=`<div class="dgp-in" style="max-height:86vh;overflow:auto">
+    <h3>الأسلحة</h3>
+    <p class="dgp-sub">السلاح الأول مفتوح دائمًا. الثاني يُفتح في المستوى ٤٠ وتجمع قوته مع الأول. أنت الآن مستوى ${lv}${un?' — الثاني مفتوح':''}.</p>
+    <div class="stlist">${list}</div>
+    <h3 style="margin-top:10px">السلاح الثاني ${un?'':'— مقفل (٤٠)'}</h3>
+    <div class="stlist" style="${un?'':'opacity:.5'}">${list2}</div>
+    <div class="dgp-row"><button class="wbtn atk" data-act="wclose" style="flex:1">إغلاق</button></div>
+  </div>`;
+  host.appendChild(el);
+}
+document.addEventListener('click', ev=>{
+  const t=ev.target.closest('[data-act]'); if(!t) return;
+  const a=t.getAttribute('data-act');
+  if(a==='wopen'){ openWeapons(); }
+  else if(a==='wclose'){ const el=document.getElementById('dgw'); if(el) el.remove(); }
+  else if(a==='wpset'){ const slot=t.getAttribute('data-slot'), id=t.getAttribute('data-id');
+    if(slot==='1') setWeapon(id); else setWeapon2(id);
+    openWeapons(); }
+});
 
 /* ---------- الرسم ---------- */
 function render(){
