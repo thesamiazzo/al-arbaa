@@ -2014,7 +2014,7 @@ function wresize(){
 
 /* ---------- إسقاط مائل: الأرض مستوى عمق، الكاميرا متساوية القياس ---------- */
 const ISOC = {depth:0.30, slant:0.34};
-function isoOn(){ try{ return S.iso!==false; }catch(e){ return true; } }
+function isoOn(){ try{ return S.iso===true; }catch(e){ return false; } }
 function isoK(d){ return isoOn() ? (0.72+0.28*d) : 1; }
 function isoGY(d){ return isoOn() ? (GY - (1-d)*W.Hd*ISOC.depth) : GY; }
 function isoWX(x,d){ return isoOn() ? (x + (1-d)*W.Hd*ISOC.slant) : x; }
