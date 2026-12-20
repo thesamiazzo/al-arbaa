@@ -1905,6 +1905,7 @@ const GAME_NAME_EN='Legends of the Cave';
 const IMG = {};
 function loadImg(k, src){ if(!src) return; const i=new Image(); i.src=src; IMG[k]=i; }
 function loadAllArt(){
+const WALK_ART = window.WALK_ART || {};
 loadImg('hero', WALK_ART.hero); loadImg('heroB', WALK_ART.heroB||WALK_ART.hero);
 loadImg('mount', WALK_ART.mount); loadImg('forest', window.WORLD_ART.forest);
 loadImg('rat', WALK_ART.rat||''); loadImg('bat', WALK_ART.bat||'');
@@ -2083,13 +2084,12 @@ function drawScene(){
   if(W.flash>0){ ctx.fillStyle='rgba(255,240,200,'+(W.flash*0.45)+')'; ctx.fillRect(0,0,Wd,Hd); }
 }
 function drawL(img,pf,h,blur,yBottom){
-  const ctx=W.ctx, w=h*img.naturalWidth/img.naturalHeight;
-  const base=W.camX*pf, span=W.Wd/(W.zoom*(W.userZoom||1));
-  let k=Math.floor((W.camX-span/2-base)/w);
+  const ctx=W.ctx, span=W.Wd/(W.zoom*(W.userZoom||1));
+  const ratio=img.naturalWidth/img.naturalHeight;
+  const w=Math.max(h*ratio, span*1.45);
+  const x=W.camX - w*0.5;
   ctx.save(); if(blur) ctx.filter='blur('+blur+'px)';
-  for(;;k++){ const x=base+k*w; if(x>W.camX+span/2) break;
-    if(k%2===0||pf>0.7) ctx.drawImage(img, x, yBottom-h, w, h);
-    else { ctx.save(); ctx.translate(x+w, yBottom-h); ctx.scale(-1,1); ctx.drawImage(img,0,0,w,h); ctx.restore(); } }
+  ctx.drawImage(img, x, yBottom-h, w, h);
   ctx.restore();
 }
 function drawGroundIso(){
@@ -2098,22 +2098,6 @@ function drawGroundIso(){
   g.addColorStop(0,'rgba(19,50,39,0)'); g.addColorStop(0.10,'rgba(19,50,39,.80)'); g.addColorStop(0.45,'rgba(15,42,32,.97)'); g.addColorStop(1,'#07170f');
   ctx.fillStyle=g; ctx.fillRect(W.camX-Wd*1.6, top-2, Wd*3.4, Hd*0.72);
   const rows=8, tile=170, x0=Math.floor((W.camX-Wd)/tile)*tile;
-  // نسيج أرضي: نعيد استخدام صورة الغابة كسطح مموّج تحت الأقدام
-  const tex=IMG.forest;
-  if(tex&&tex.complete&&tex.naturalWidth){
-    ctx.save(); ctx.globalAlpha=0.30;
-    const sh=Math.max(6,(GY-top)/rows);
-    for(let r=0;r<rows;r++){
-      const d0=r/rows, d1=(r+1)/rows, y0=isoGY(d0), y1=isoGY(d1);
-      const srcY=tex.naturalHeight*(0.42+0.5*(1-d0));
-      ctx.globalAlpha=0.16+0.22*(1-d0);
-      ctx.drawImage(tex, 0, srcY, tex.naturalWidth, tex.naturalHeight*0.05, W.camX-Wd*1.7, y0-1, Wd*3.4, (y1-y0)+2);
-    }
-    ctx.restore();
-    const dk=ctx.createLinearGradient(0,top,0,GY+Hd*0.1);
-    dk.addColorStop(0,'rgba(10,32,24,0)'); dk.addColorStop(0.18,'rgba(10,32,24,.55)'); dk.addColorStop(1,'rgba(8,26,19,.45)');
-    ctx.fillStyle=dk; ctx.fillRect(W.camX-Wd*1.6, top, Wd*3.4, Hd*0.72);
-  }
   for(let r=0;r<rows;r++){
     const d0=r/rows, d1=(r+1)/rows, y0=isoGY(d0), y1=isoGY(d1);
     for(let x=x0;x<W.camX+Wd;x+=tile){
@@ -2130,22 +2114,6 @@ function drawGroundIso(){
   ctx.strokeStyle='rgba(198,171,114,.075)';
   for(let x=x0;x<W.camX+Wd*1.3;x+=tile){
     ctx.beginPath(); ctx.moveTo(isoWX(x,0), isoGY(0)); ctx.lineTo(isoWX(x,1), isoGY(1)); ctx.stroke(); }
-  const step=110;
-  for(let gx=Math.floor((W.camX-Wd*1.2)/step)*step; gx<W.camX+Wd*1.2; gx+=step){
-    for(let r=0;r<10;r++){
-      const d=(r+0.5)/10, hsh=((Math.abs(gx*7919+r*104729)%997)/997);
-      const px=isoWX(gx+hsh*step, d), py=isoGY(d)+2, sc=0.55+0.75*d;
-      if(hsh<0.42){
-        ctx.fillStyle='rgba(24,64,47,'+(0.55+0.3*d)+')';
-        ctx.beginPath(); ctx.ellipse(px,py, 16*sc, 5.5*sc, 0,0,7); ctx.fill();
-        ctx.strokeStyle='rgba(58,110,80,'+(0.35+0.25*d)+')'; ctx.lineWidth=1.2*sc;
-        for(let b=0;b<3;b++){ ctx.beginPath(); ctx.moveTo(px+(b-1)*4*sc,py); ctx.lineTo(px+(b-1)*7*sc,py-9*sc); ctx.stroke(); }
-      } else if(hsh>0.80){
-        ctx.fillStyle='rgba(70,84,70,'+(0.35+0.3*d)+')';
-        ctx.beginPath(); ctx.ellipse(px,py, 9*sc, 4*sc, 0,0,7); ctx.fill();
-      }
-    }
-  }
   const f=ctx.createLinearGradient(0,top,0,top+Hd*0.14);
   f.addColorStop(0,'rgba(22,56,43,.9)'); f.addColorStop(1,'rgba(22,56,43,0)');
   ctx.fillStyle=f; ctx.fillRect(W.camX-Wd*1.6, top, Wd*3.4, Hd*0.14);
