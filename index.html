@@ -446,6 +446,50 @@ body{
 .ltr .strow .wbtn.sm{grid-column:2}
 .ltr .dgp-in{text-align:center}
 .ltr #hfle{left:10px!important;right:auto!important}
+
+/* ===== HUD v2: party frames, radar, quest tracker, hotbar, status strip ===== */
+.hudtop{position:absolute;top:8px;left:8px;right:8px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.hparty{display:flex;flex-direction:column;gap:5px;max-width:56%}
+.pf{display:flex;align-items:center;gap:6px;background:linear-gradient(180deg,rgba(9,32,25,.88),rgba(6,22,17,.88));border:1px solid rgba(198,171,114,.42);border-radius:10px;padding:4px 7px 4px 5px;min-width:132px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.pf-hero{border-color:rgba(224,191,122,.75)}
+.pf-p{width:22px;height:22px;border-radius:50%;flex:0 0 auto;border:1px solid rgba(198,171,114,.6);background:#123a2e;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#f0e6cf}
+.pf-b{flex:1;min-width:0}
+.pf-n{display:block;font-size:10px;font-weight:800;color:#f0e6cf;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf-bar{display:block;height:5px;border-radius:4px;background:rgba(0,0,0,.55);overflow:hidden;margin-top:2px;border:1px solid rgba(255,255,255,.12)}
+.pf-bar i{display:block;height:100%;background:linear-gradient(90deg,#7fd6a8,#3f9d72);transition:width .2s}
+.pf.dead{opacity:.45;filter:grayscale(.7)}
+.hmini{position:relative;width:78px;height:78px;flex:0 0 auto;border-radius:50%;overflow:hidden;border:2px solid rgba(198,171,114,.6);box-shadow:0 3px 12px rgba(0,0,0,.5),inset 0 0 18px rgba(0,0,0,.6);background:#0a1f19}
+.hmini canvas{display:block;width:100%;height:100%}
+.hmini .hmini-n{position:absolute;bottom:2px;left:0;right:0;text-align:center;font-size:8px;font-weight:800;color:#e9dcb8;text-shadow:0 1px 3px #000;letter-spacing:.4px}
+.hquest{position:absolute;top:94px;right:8px;width:168px;background:linear-gradient(180deg,rgba(9,32,25,.9),rgba(6,22,17,.9));border:1px solid rgba(198,171,114,.4);border-right:3px solid #c6ab72;border-radius:10px;padding:7px 9px;box-shadow:0 3px 12px rgba(0,0,0,.4)}
+.hq-t{display:block;font-size:10px;font-weight:900;color:#ffe9b0;letter-spacing:.2px}
+.hq-d{display:block;font-size:10px;color:#cfe0d5;margin-top:2px}
+.hq-bar{display:block;height:4px;border-radius:4px;background:rgba(0,0,0,.5);margin-top:5px;overflow:hidden}
+.hq-bar i{display:block;height:100%;background:linear-gradient(90deg,#c6ab72,#f0d9a4)}
+.ltr .hquest{right:auto;left:8px;border-right:1px solid rgba(198,171,114,.4);border-left:3px solid #c6ab72}
+.hstatus{position:absolute;left:8px;right:8px;bottom:96px;display:flex;align-items:center;gap:6px;justify-content:center;flex-wrap:wrap}
+.hs{display:flex;align-items:center;gap:4px;background:rgba(6,22,17,.86);border:1px solid rgba(198,171,114,.35);border-radius:999px;padding:3px 9px;font-size:10px;font-weight:800;color:#e9dcb8}
+.hs b{color:#ffe9b0}
+.hs .mini-xp{display:block;width:52px;height:4px;border-radius:4px;background:rgba(0,0,0,.55);overflow:hidden}
+.hs .mini-xp i{display:block;height:100%;background:linear-gradient(90deg,#7fd6a8,#c6ab72)}
+.hhot{position:absolute;left:0;right:0;bottom:12px;display:flex;gap:9px;justify-content:center;align-items:flex-end}
+.hb{pointer-events:auto;position:relative;width:58px;height:58px;border-radius:16px;border:1px solid rgba(198,171,114,.6);background:radial-gradient(circle at 50% 28%,#1d5544,#0a1f19 78%);color:#f3ead6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:0 4px 12px rgba(0,0,0,.45);overflow:hidden;font-family:inherit}
+.hb svg{width:26px;height:26px;display:block}
+.hb .hb-l{font-size:8px;font-weight:800;opacity:.9;line-height:1}
+.hb.atk{background:radial-gradient(circle at 50% 28%,#e8c986,#a1874f 80%);color:#20180a;border-color:#f0dcae}
+.hb.fin{background:radial-gradient(circle at 50% 28%,#c96a4f,#6f2a20 80%);border-color:#e0a08a}
+.hb.fin.ready{background:radial-gradient(circle at 50% 28%,#ffd9a0,#c98b3f 80%);color:#241608;box-shadow:0 0 18px rgba(255,214,150,.7)}
+.hb .cd{position:absolute;inset:0;background:rgba(4,14,10,.72);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:#ffe9b0}
+.hb[disabled]{opacity:.42;filter:grayscale(.4)}
+.hb.locked{opacity:.34}
+
+/* HUD v2 layout pass: keep the side rail clear of the radar */
+.wside{top:94px;left:8px;flex-direction:row;flex-wrap:wrap;max-width:150px;gap:6px;align-items:flex-start}
+.ltr .wside{left:auto;right:8px}
+.wside .wbtn{min-width:0;padding:6px 9px;font-size:10px;border-radius:9px;background:linear-gradient(180deg,rgba(23,69,58,.92),rgba(10,31,25,.92))}
+.hudtop{z-index:4}
+.hmini{z-index:4}
+.hparty .pf-p{font-size:9px}
 </style>
 </head>
 <body>
@@ -1626,6 +1670,20 @@ document.addEventListener('click', ev=>{
 
 /* Translate data strings (items, quests, NPCs, classes, caves, beasts) in place.
    Arabic stays canonical in the data; EN_DATA maps it. Called after every render. */
+function L(str){
+  if(lang()!=='en'||!str) return str;
+  const k=String(str).trim();
+  if(EN_DATA[k]!==undefined) return EN_DATA[k];
+  if(!/[\u0600-\u06FF]/.test(k)) return str;
+  let out=k;
+  const keys=Object.keys(EN_DATA).sort((a,b)=>b.length-a.length);
+  for(const kk of keys){
+    if(out.indexOf(kk)===-1) continue;
+    const re=new RegExp('(?<![\u0600-\u06FF])'+kk.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\u0600-\u06FF])','g');
+    out=out.replace(re, EN_DATA[kk]);
+  }
+  return out;
+}
 function locDom(root){
   if(!root || lang()!=='en') return;
   const walk=node=>{
@@ -1671,7 +1729,7 @@ LOC.ar = {
   weapons:{mul:'قوة {a} · صحة {h} · سرعة {s}', title:'الأسلحة', sub:'السلاح الأول مفتوح دائمًا. الثاني يُفتح في المستوى 40 وتجمع قوته مع الأول. أنت الآن مستوى {lv}{un}.', unlocked:' — الثاني مفتوح', second:'السلاح الثاني {st}', locked40:'— مقفل (40)', equip:'جهّز', equipped:'مُجهّز', close:'إغلاق', lockedToast:'السلاح الثاني يُفتح في المستوى 40', breakDef:'كسرت دفاع العدو', frozenToast:'العدو متجمّد — اضرب الآن', downToast:'سقط العدو أرضًا'},
   founder:{title:'شخصية المؤسس', sub:'ذهبي، هالة زرقاء وحمراء، وأقوى من أي لاعب. كل شيء مفتوح بلا مقابل.', maxStats:'صفات قصوى', allGear:'كل العتاد', allQuests:'أكمل المهام', lvl40:'المستوى 40', close:'إغلاق', rename:'غيّر الاسم', male:'ذكر', female:'أنثى', owned:'مفتوح', cost:'{n} ذهب', me:'المؤسس', normal:'لاعب عادي'},
   eido:{sun:'نور الشروق', dusk:'ظل الغروب', sand:'حارس الرمل', storm:'روح العاصفة', crown:'تاج الأسد'},
-  ui:{level:'مستوى', cityTitle:'مدينة الأربعة',quests:'المهام',tapNpc:'اضغط على شخص في المدينة',toForest:'إلى الغابة',ratPath:'طريق الجرذان',caves:'الكهوف',myHero:'بطلي',resumeCave:'متابعة الكهف',startJourney:'ابدأ الرحلة',smith:'الحدّاد',shop:'المتجر',resumeTrip:'متابعة الرحلة',version:'نسخة أولية · 3 كهوف · بطل واحد',chipCaves:'كهوف',chipWins:'انتصارات',chipRuns:'محاولات',chipDeep:'أعمق غرفة',smithSub:'الترقيات دائمة — تبقى بعد الموت.',shopSub:'ثلاث خانات: سلاح، درع، تميمة.',equipped:'مُلبَس',wear:'تجهيز',yourSkills:'مهاراتك',yourGear:'عتادك',empty:'فارغ',remove:'إزالة',changeHero:'تغيير البطل (نسخة تجريبية)',back:'رجوع',cd:'تهدئة',guardGate:'مدخل الكهف',faceGuard:'واجه الحارس',notNow:'ليس الآن',done:'مكتمل',locked:'مقفل',caveMeta:'5 غرف + زعيم · ذهب',accepted:'قبلت: '},
+  ui:{map:'خريطة',level:'مستوى', cityTitle:'مدينة الأربعة',quests:'المهام',tapNpc:'اضغط على شخص في المدينة',toForest:'إلى الغابة',ratPath:'طريق الجرذان',caves:'الكهوف',myHero:'بطلي',resumeCave:'متابعة الكهف',startJourney:'ابدأ الرحلة',smith:'الحدّاد',shop:'المتجر',resumeTrip:'متابعة الرحلة',version:'نسخة أولية · 3 كهوف · بطل واحد',chipCaves:'كهوف',chipWins:'انتصارات',chipRuns:'محاولات',chipDeep:'أعمق غرفة',smithSub:'الترقيات دائمة — تبقى بعد الموت.',shopSub:'ثلاث خانات: سلاح، درع، تميمة.',equipped:'مُلبَس',wear:'تجهيز',yourSkills:'مهاراتك',yourGear:'عتادك',empty:'فارغ',remove:'إزالة',changeHero:'تغيير البطل (نسخة تجريبية)',back:'رجوع',cd:'تهدئة',guardGate:'مدخل الكهف',faceGuard:'واجه الحارس',notNow:'ليس الآن',done:'مكتمل',locked:'مقفل',caveMeta:'5 غرف + زعيم · ذهب',accepted:'قبلت: '},
   settings:{title:'الإعدادات', lang:'اللغة', close:'إغلاق', rtlNote:'العربية تعمل من اليمين لليسار تلقائيًا.'}
 };
 /* Locale: English */
@@ -1688,7 +1746,7 @@ LOC.en = {
   weapons:{mul:'ATK {a} · HP {h} · SPD {s}', title:'Weapons', sub:'Your first weapon is always open. The second unlocks at level 40 and its power stacks with the first. You are level {lv}{un}.', unlocked:' — second slot open', second:'Second weapon {st}', locked40:'— locked (40)', equip:'Equip', equipped:'Equipped', close:'Close', lockedToast:'The second weapon unlocks at level 40', breakDef:'Defence broken', frozenToast:'Enemy frozen — strike now', downToast:'Enemy knocked down'},
   founder:{title:'The Founder', sub:'Golden, blue and red aura, stronger than any player. Everything unlocked, free.', maxStats:'Max stats', allGear:'All gear', allQuests:'Finish quests', lvl40:'Level 40', close:'Close', rename:'Rename', male:'Male', female:'Female', owned:'Unlocked', cost:'{n} gold', me:'Founder', normal:'Normal player'},
   eido:{sun:'Dawnlight', dusk:'Duskshade', sand:'Sand Warden', storm:'Storm Spirit', crown:'Lion Crown'},
-  ui:{level:'Level', cityTitle:'City of the Four',quests:'Quests',tapNpc:'Tap a character in the city',toForest:'To the forest',ratPath:'The rat road',caves:'Caves',myHero:'My hero',resumeCave:'Resume the cave',startJourney:'Start the run',smith:'Blacksmith',shop:'Shop',resumeTrip:'Resume the journey',version:'Prototype · 3 caves · one hero',chipCaves:'Caves',chipWins:'Wins',chipRuns:'Attempts',chipDeep:'Deepest room',smithSub:'Upgrades are permanent — they survive death.',shopSub:'Three slots: weapon, armor, charm.',equipped:'Equipped',wear:'Equip',yourSkills:'Your skills',yourGear:'Your gear',empty:'Empty',remove:'Remove',changeHero:'Change hero (prototype)',back:'Back',cd:'Cooldown',guardGate:'Cave gate',faceGuard:'Face the guardian',notNow:'Not now',done:'Cleared',locked:'Locked',caveMeta:'5 rooms + boss · gold',accepted:'Accepted: '},
+  ui:{map:'Map',level:'Level', cityTitle:'City of the Four',quests:'Quests',tapNpc:'Tap a character in the city',toForest:'To the forest',ratPath:'The rat road',caves:'Caves',myHero:'My hero',resumeCave:'Resume the cave',startJourney:'Start the run',smith:'Blacksmith',shop:'Shop',resumeTrip:'Resume the journey',version:'Prototype · 3 caves · one hero',chipCaves:'Caves',chipWins:'Wins',chipRuns:'Attempts',chipDeep:'Deepest room',smithSub:'Upgrades are permanent — they survive death.',shopSub:'Three slots: weapon, armor, charm.',equipped:'Equipped',wear:'Equip',yourSkills:'Your skills',yourGear:'Your gear',empty:'Empty',remove:'Remove',changeHero:'Change hero (prototype)',back:'Back',cd:'Cooldown',guardGate:'Cave gate',faceGuard:'Face the guardian',notNow:'Not now',done:'Cleared',locked:'Locked',caveMeta:'5 rooms + boss · gold',accepted:'Accepted: '},
   settings:{title:'Settings', lang:'Language', close:'Close', rtlNote:'Arabic switches the layout to right-to-left automatically.'}
 };
 /* Hand-written English for data strings that live in the game data (items, quests,
@@ -2382,6 +2440,35 @@ function wloop(ts){
 }
 function hudUpdate(){
   const g=document.getElementById('hgold'); if(g) g.textContent=S.gold;
+  const gb=document.getElementById('hgoldbox'); if(gb) gb.textContent='● '+S.gold;
+  const lvb=document.getElementById('hlvbox'); if(lvb) lvb.innerHTML=t('ui.level')+' <b>'+heroLv()+'</b>';
+  const xp=document.getElementById('hxp'); if(xp && typeof xpInLevel==='function') xp.style.width=Math.max(0,Math.min(100,100*xpInLevel()/200))+'%';
+  const pot=document.getElementById('hpotbox'); if(pot){ const n=(S.potions&&S.potions.length)||0; pot.style.display=n?'':'none'; pot.textContent='+'+n; }
+  /* quest tracker */
+  const qt=document.getElementById('hqt'), qd=document.getElementById('hqd'), qp=document.getElementById('hqp');
+  if(qt&&qd){
+    const q=QUESTS.main, prog=(typeof qProgress==='function')?qProgress('main'):0;
+    qt.textContent=L(q.title); qd.textContent=L(qLabel('main'));
+    if(qp) qp.style.width=Math.min(100,100*prog/(q.need||1))+'%';
+  }
+  /* party frames */
+  const pf=document.getElementById('hparty');
+  if(pf){
+    const rows=[];
+    const heroName=(typeof hName==='function')?hName(S.hero):t('hud.you');
+    const heroPct=Math.max(0,Math.min(100,100*W.hero.hp/W.hero.maxHp));
+    const heroShow=L(heroName);
+    rows.push(`<div class="pf pf-hero"><span class="pf-p">${(heroShow||'?').slice(0,1)}</span><span class="pf-b"><span class="pf-n">${heroShow} · ${heroLv()}</span><span class="pf-bar"><i style="width:${heroPct}%"></i></span></span></div>`);
+    const allies=(W.dg&&W.dg.allies)?W.dg.allies:[];
+    for(const a of allies){
+      const pct=Math.max(0,Math.min(100,100*a.hp/a.maxHp));
+      const nm=L((typeof PARTY!=='undefined'&&PARTY[a.role])?PARTY[a.role].name:a.role);
+      rows.push(`<div class="pf${a.hp<=0?' dead':''}"><span class="pf-p">${(nm||'?').slice(0,1)}</span><span class="pf-b"><span class="pf-n">${nm}</span><span class="pf-bar"><i style="width:${pct}%"></i></span></span></div>`);
+    }
+    pf.innerHTML=rows.join('');
+  }
+  drawRadar();
+  const mn=document.getElementById('hminin'); if(mn) mn.textContent=t('ui.map');
   const q=document.getElementById('hq'); if(q) q.textContent=QUESTS.main.title+' · '+qLabel('main');
   const tst=document.getElementById('htoast'); if(tst){ tst.textContent=W.toastT>0?W.toastMsg:''; tst.style.opacity=Math.min(1,W.toastT*2); }
   const bat=document.getElementById('hbat'); if(bat){
@@ -2392,25 +2479,30 @@ function hudUpdate(){
     if(on){
       const fh=document.getElementById('hfh'); if(fh) fh.style.width=Math.max(0,100*W.foe.hp/W.foe.maxHp)+'%';
       const hh=document.getElementById('hhp'); if(hh) hh.style.width=Math.max(0,100*W.hero.hp/W.hero.maxHp)+'%';
-      const fn=document.getElementById('hfn'); if(fn) fn.textContent=W.foe.name;
+      const fn=document.getElementById('hfn'); if(fn) fn.textContent=L(W.foe.name);
     }
   }
   const lv=document.getElementById('hlv'); if(lv) lv.textContent='مستوى '+heroLv();
   const sk=document.getElementById('hskill');
   if(sk){ const locked=heroLv()<2;
-    sk.textContent=locked?'مهارة (٢)':(W.cds.skill>0?Math.ceil(W.cds.skill)+'ث':'مهارة');
-    sk.disabled=locked||W.cds.skill>0; sk.classList.toggle('locked',locked); }
+    sk.disabled=locked||W.cds.skill>0; sk.classList.toggle('locked',locked);
+    const cd=document.getElementById('hskillcd');
+    if(cd){ const on=!locked&&W.cds.skill>0; cd.hidden=!on; cd.textContent=on?Math.ceil(W.cds.skill):''; } }
   const sk2=document.getElementById('hskill2');
   if(sk2){ const on2=(typeof heroWeapon2==='function')&&heroWeapon2()&&secondUnlocked();
     sk2.style.display=on2?'':'none';
         const w1=(typeof heroWeapon==='function')?heroWeapon():null, w2=heroWeapon2();
-    if(on2){ sk2.textContent=(W.cds.skill2>0?Math.ceil(W.cds.skill2)+'ث':w2.sk[0].name); sk2.disabled=W.cds.skill2>0; }
+    const l2=document.getElementById('hskill2l'), c2=document.getElementById('hskill2cd');
+    if(on2){ if(l2) l2.textContent=L(w2.sk[0].name); sk2.disabled=W.cds.skill2>0;
+      if(c2){ c2.hidden=!(W.cds.skill2>0); c2.textContent=W.cds.skill2>0?Math.ceil(W.cds.skill2):''; } }
     else if(w1 && w1.sk[1]){ sk2.style.display=''; const nm=w1.sk[1].name;
-      sk2.textContent=(W.cds.skillb>0?Math.ceil(W.cds.skillb)+'ث':nm); sk2.disabled=(W.cds.skillb||0)>0; } }
+      if(l2) l2.textContent=L(nm); sk2.disabled=(W.cds.skillb||0)>0;
+      if(c2){ c2.hidden=!((W.cds.skillb||0)>0); c2.textContent=(W.cds.skillb||0)>0?Math.ceil(W.cds.skillb):''; } } }
   const fin=document.getElementById('hfin');
   if(fin){ const locked=heroLv()<3;
     const ready=!locked && W.foe && W.foe.alive && (W.foe.hp/W.foe.maxHp)<=0.30;
-    fin.disabled=!ready; fin.classList.toggle('locked',locked); fin.classList.toggle('ready',ready); }
+    fin.disabled=!ready; fin.classList.toggle('locked',locked); fin.classList.toggle('ready',ready);
+    const fc=document.getElementById('hfincd'); if(fc){ const on=!locked&&!ready; fc.hidden=!on; fc.textContent=on?'':''; } }
   const m=document.getElementById('hmount'); if(m) m.textContent=W.hero.mounted?t('hud.dismount'):t('hud.mount');
   const fnd=document.getElementById('hfound'); if(fnd) fnd.style.display=S.founder?'':'none';
   const fl=document.getElementById('hfly'); if(fl){ fl.style.display=W.hero.mounted?'':'none'; fl.textContent=W.hero.flyT>0.5?t('hud.land'):t('hud.fly'); }
@@ -2484,17 +2576,30 @@ function renderForest(){
     <div class="wstage">
       <canvas id="wcv"></canvas>
       <div class="whud">
-        <div class="wchip"><i class="dot"></i><span id="hq">${QUESTS.main.title}</span></div>
+        <div class="hudtop">
+          <div class="hparty" id="hparty"></div>
+          <div class="hmini"><canvas id="hminic" width="156" height="156"></canvas><span class="hmini-n" id="hminin">MAP</span></div>
+        </div>
         <div class="wtoast" id="htoast"></div>
+        <div class="hquest" id="hquest">
+          <span class="hq-t" id="hqt">${QUESTS.main.title}</span>
+          <span class="hq-d" id="hqd">${qLabel('main')}</span>
+          <span class="hq-bar"><i id="hqp" style="width:0%"></i></span>
+        </div>
         <div class="wbat" id="hbat" hidden>
-          <div class="wfoe"><div class="wfn" id="hfn">جرذ الأرض</div><div class="wbar"><i id="hfh" style="width:100%"></i></div></div>
-          <div class="whpbar"><span id="hlv">مستوى 1</span><div class="wbar hp"><i id="hhp" style="width:100%"></i></div></div>
-          <div class="wacts">
-            <button class="wbtn atk" data-act="wstrike" id="hatk">${t('hud.attack')}</button>
-            <button class="wbtn skl" data-act="wskill" id="hskill">مهارة</button>
-            <button class="wbtn skl" data-act="wskill2" id="hskill2" style="display:none">${t('hud.skill2')}</button>
-            <button class="wbtn fin" data-act="wfin" id="hfin">${t('hud.finisher')}</button>
-          </div>
+          <div class="wfoe"><div class="wfn" id="hfn"></div><div class="wbar"><i id="hfh" style="width:100%"></i></div></div>
+        </div>
+        <div class="hstatus" id="hstatus">
+          <span class="hs" id="hlvbox"><span id="hlv">1</span></span>
+          <span class="hs"><span class="mini-xp"><i id="hxp" style="width:0%"></i></span></span>
+          <span class="hs" id="hgoldbox">0</span>
+          <span class="hs" id="hpotbox">x0</span>
+        </div>
+        <div class="hhot" id="hhot">
+          <button class="hb atk" data-act="wstrike" id="hatk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20l9-9"/><path d="M14 4l6 6-8 8H6v-6z"/></svg><span class="hb-l">${t('hud.attack')}</span><span class="cd" id="hatkcd" hidden></span></button>
+          <button class="hb" data-act="wskill" id="hskill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg><span class="hb-l">${t('hud.skill')}</span><span class="cd" id="hskillcd" hidden></span></button>
+          <button class="hb" data-act="wskill2" id="hskill2" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19L19 5"/><path d="M14 5h5v5"/><path d="M9 5H5v5"/></svg><span class="hb-l" id="hskill2l">2</span><span class="cd" id="hskill2cd" hidden></span></button>
+          <button class="hb fin" data-act="wfin" id="hfin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2c3 5 6 7 6 11a6 6 0 01-12 0c0-4 3-6 6-11z"/><path d="M12 12c1.4 2 2 3 2 4.4A2 2 0 0112 18"/></svg><span class="hb-l">${t('hud.finisher')}</span><span class="cd" id="hfincd" hidden></span></button>
         </div>
         <div class="wside">
           <button class="wbtn sm" data-act="wmount" id="hmount">${t('hud.mount')}</button>
@@ -2511,6 +2616,27 @@ function renderForest(){
     </div>
     <div class="whelp">${t('hud.help')}</div>
   </div>`;
+}
+
+/* radar: hero at the centre, nearby beasts and the cave mouth placed by offset */
+function drawRadar(){
+  const cv=document.getElementById('hminic'); if(!cv||!cv.getContext) return;
+  const c=cv.getContext('2d'), R=cv.width/2, S2=0.055;
+  c.clearRect(0,0,cv.width,cv.height);
+  const grd=c.createRadialGradient(R,R,4,R,R,R);
+  grd.addColorStop(0,'#14463a'); grd.addColorStop(1,'#08170f');
+  c.fillStyle=grd; c.beginPath(); c.arc(R,R,R,0,7); c.fill();
+  c.strokeStyle='rgba(198,171,114,.28)'; c.lineWidth=2;
+  for(const rr of [R*0.34,R*0.66]){ c.beginPath(); c.arc(R,R,rr,0,7); c.stroke(); }
+  c.beginPath(); c.moveTo(R,0); c.lineTo(R,cv.height); c.moveTo(0,R); c.lineTo(cv.width,R); c.stroke();
+  const hero=W.hero; if(!hero) return;
+  const put=(x,y,col,rad)=>{
+    let dx=(x-hero.x)*S2, dy=(y-GY)*S2;
+    const d=Math.hypot(dx,dy); if(d>R-10){ dx*= (R-10)/d; dy*=(R-10)/d; }
+    c.fillStyle=col; c.beginPath(); c.arc(R+dx,R+dy,rad,0,7); c.fill();
+  };
+  if(W.foe&&W.foe.alive) put(W.foe.x, GY-W.Hd*0.12, '#e08a5f', 6);
+  put(hero.x, GY, '#ffe9b0', 5.5);
 }
 /* ===== الكهف: فريق من ثلاثة وزعيم لا يُهزم وحده ===== */
 const ROLES={
